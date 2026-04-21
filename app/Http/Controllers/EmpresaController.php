@@ -49,7 +49,7 @@ class EmpresaController extends Controller
 
         $empresa->update($request->all());
 
-        return response()->json(['id' => $empresa->id], 201);
+        return response()->json($empresa, 201);
     }
 
     public function destroy(string $id){

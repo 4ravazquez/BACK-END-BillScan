@@ -49,7 +49,7 @@ class AlbaranController extends Controller
 
         $albaran->update($request->all());
 
-        return response()->json(['id' => $albaran->id], 201);
+        return response()->json($albaran, 201);
     }
 
     public function destroy(string $id){

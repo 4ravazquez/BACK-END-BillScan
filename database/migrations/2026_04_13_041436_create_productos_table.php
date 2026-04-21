@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('productos', function (Blueprint $table) {
             $table->id();
             $table->string('name')->required();
-            $table->string('image');
+            $table->string('image')->nullable();
             $table->string('barcode')->length(13)->required()->unique();
-            $table->string('description');
+            $table->string('description')->nullable();
             $table->decimal('price', 8, 2)->required();
         });
     }

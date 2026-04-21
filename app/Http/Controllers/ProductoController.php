@@ -58,7 +58,7 @@ class ProductoController extends Controller
 
         $producto->update($request->all());
 
-        return response()->json(['id' => $producto->id], 201);
+        return response()->json($producto, 201);
     }
 
     public function destroy(string $id){

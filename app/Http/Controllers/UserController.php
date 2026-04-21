@@ -53,7 +53,7 @@ class UserController extends Controller
 
         $user->update($request->all());
 
-        return response()->json(['id' => $user->id], 201);
+        return response()->json($user, 201);
     }
 
     public function destroy(string $id){
