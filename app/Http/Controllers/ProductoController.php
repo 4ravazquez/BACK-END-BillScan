@@ -15,7 +15,7 @@ class ProductoController extends Controller
     public function store(Request $request){
         
     $request->validate([
-            'barcode' => 'required|string|max:13',
+            'barcode' => 'required|string|size:13',
             'name' => 'required|string|max:200',
             'description' => 'nullable|string|max:1000',
             'price' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
