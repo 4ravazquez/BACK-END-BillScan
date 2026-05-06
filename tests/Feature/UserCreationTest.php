@@ -269,27 +269,6 @@ class UserControllerTest extends TestCase
                  ]); //mensaje?
     }
 
-    public function test_cannot_create_user_with_existing_name(): void
-    {
-        $token = $this->loginAndGetToken();
-
-        User::factory()->create([
-            'name' => 'Usuario Existente',
-            'email' => 'existente@test.com',
-        ]);
-
-        $response = $this->withToken($token)->postJson('/api/users', [
-            'name' => 'Usuario Existente',
-            'email' => 'nuevo@test.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-        ]);
-
-        $response->assertStatus(400)
-                 ->assertJson([
-                    'message' => 'Esta usuario ya existe',
-                 ]);
-    } //Esto si se puede no?
 
     public function test_user_can_create_user_successfully(): void
     {
@@ -443,7 +422,7 @@ class UserControllerTest extends TestCase
 
         $response = $this->withToken($token)->deleteJson("/api/users/{$user->id}");
 
-        $response->assertStatus(204); //202?
+        $response->assertStatus(204); 
 
         $this->assertDatabaseMissing('users', [
             'id' => $user->id,

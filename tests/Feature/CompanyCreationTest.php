@@ -2,10 +2,11 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
 use App\Models\User;
 use App\Models\Empresa;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\WithFaker;
+use Tests\TestCase;
 
 class EmpresaTest extends TestCase
 {
@@ -116,25 +117,6 @@ class EmpresaTest extends TestCase
                     ]
                  ]);
     }
-
-    /* public function test_user_can_not_create_empresa_without_name(): void
-    {
-        $token = $this->loginAndGetToken();
-
-        $response = $this->withToken($token)->postJson('/api/empresas', []);
-
-        $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'name',
-                 ])
-                 ->assertJson([
-                    'errors' => [
-                        'name' => [
-                            'The name field is required.'
-                        ]
-                    ]
-                 ]);
-    } */
 
     public function test_name_must_not_exceed_200_characters(): void
     {
@@ -289,7 +271,7 @@ class EmpresaTest extends TestCase
 
         $response = $this->withToken($token)->deleteJson("/api/empresas/{$empresa->id}");
 
-        $response->assertStatus(204); // No debería ser 200 y mensaje de eliminado correctamente?
+        $response->assertStatus(204);
 
         $this->assertDatabaseMissing('empresas', [
             'id' => $empresa->id,
