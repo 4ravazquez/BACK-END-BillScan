@@ -233,7 +233,7 @@ use RefreshDatabase;
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors(['barcode']) // Opción para comprobar que el error exacto es que tiene que tener 13 caracteres
+                 ->assertJsonValidationErrors(['barcode'])
                  ->assertJson([
                  'errors' => [
                      'barcode' => [
@@ -277,9 +277,10 @@ use RefreshDatabase;
         $response->assertStatus(422)
                  ->assertJsonValidationErrors(['price'])
                  ->assertJson([
-                 'errors' => [
+                  'errors' => [
                      'price' => [
-                         'The price must be at least 0.00.' // Creo que me da error el mensaje
+                        'The price field format is invalid.',
+                        'The price field must be at least 0.',
                      ]
                   ]
                  ]);
@@ -440,7 +441,8 @@ use RefreshDatabase;
                  ->assertJson([
                  'errors' => [
                      'price' => [
-                         'The price must be at least 0.00.' // Creo que me da error el mensaje??
+                        'The price field format is invalid.',
+                         'The price field must be at least 0.',
                      ]
                   ]
                  ]);
