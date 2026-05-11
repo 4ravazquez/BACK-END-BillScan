@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Producto;
 use Illuminate\Support\Facades\Log;
 
+// Añadir imagen
+
 class ProductoController extends Controller
 {
     public function index(){
@@ -18,10 +20,9 @@ class ProductoController extends Controller
             'barcode' => 'required|string|size:13',
             'name' => 'required|string|max:200',
             'description' => 'nullable|string|max:1000',
+            'image' => 'nullable|string',
             'price' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|min:0',
         ]);
-        /* Log::info("QUE CHULO LARAVEL");
-        Log::info($request->input('barcode')); */
 
         if (Producto::where('barcode', '=', $request->input('barcode'))->first()){
             return response()->json(['message' => 'Este producto ya existe'], 400);
@@ -54,6 +55,7 @@ class ProductoController extends Controller
             'name' => 'required|string|max:200',
             'description' => 'sometimes|string|max:1000',
             'price' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|min:0',
+            'image' => 'sometimes|string',
         ]);
 
         $producto->update($request->all());

@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
-class EmpresaTest extends TestCase
+class CompanyCreationTest extends TestCase
 {
     use RefreshDatabase;
 

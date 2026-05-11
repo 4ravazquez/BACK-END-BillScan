@@ -14,7 +14,7 @@ class Producto extends Model
     protected $fillable = ['barcode','name', 'image', 'description', 'price'];
 
     public function albaranLineas(){
-        return $this->belongsTo(AlbaranLinea::class, 'producto_id');
+        return $this->hasMany(AlbaranLinea::class, 'producto_id');
     }
 
 }

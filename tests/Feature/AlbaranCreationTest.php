@@ -10,7 +10,7 @@ use App\Models\Albaran;
 use App\Models\Albaran_linea;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-class AlbaranTest extends TestCase
+class AlbaranCreationTest extends TestCase
 {
     use RefreshDatabase;
 

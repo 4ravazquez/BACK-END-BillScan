@@ -8,12 +8,14 @@ use App\Models\Albaran;
 class AlbaranController extends Controller
 {
     public function index(){
-        return Albaran::all();
+        /* return Albaran::all(); */
+        return Albaran::with('empresa:nombre')->get();
     }
 
     public function store(Request $request){
         
     $request->validate([
+        'billNumber' => 'required|string',
         'date'       => 'required|date',
         'empresa_id' => 'required|integer',
         'user_id'    => 'required|integer',
@@ -25,7 +27,8 @@ class AlbaranController extends Controller
     }
 
     public function show(string $id) {
-        $albaran = Albaran::find($id);
+        /* $albaran = Albaran::find($id); */
+        $albaran = Albaran::with('empresa:nombre')->find($id);
 
         if (!$albaran) {
             return response()->json(['message' => 'Albaran no encontrado'], 404);

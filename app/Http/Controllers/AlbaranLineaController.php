@@ -9,15 +9,15 @@ use Illuminate\Support\Facades\Log;
 class AlbaranLineaController extends Controller
 {
     public function index(){
-        return Albaran_linea::all();
+
+        return Albaran_linea::with('producto:id,nombre,precio,barcode')->get();
     }
 
-    public function store(Request $request){
+    /* public function store(Request $request){
         
     $request->validate([
        'producto_id' => 'required|integer',
-       'unidades'   => 'required|integer|min:1',
-       'importe'    => 'required|numeric|min:0',
+       'quantity'   => 'required|integer|min:1', // Tiene que ser quantity
        'albaran_id' => 'required|numeric|min:1'
     ]);
 
@@ -25,15 +25,48 @@ class AlbaranLineaController extends Controller
             return response()->json(['message' => 'Esta linea ya existe'], 400);
         }
 
-        Log::info($request->all());
+        Log::info($request->all()); 
 
         $albaran_linea = Albaran_linea::create($request->all());
 
         return response()->json($albaran_linea, 201);
+    } */
+
+    public function store(Request $request) {
+
+        $request->validate([
+            'producto_id' => 'required|integer|exists:productos,id',
+            'quantity'    => 'required|integer|min:1',
+            'albaran_id'  => 'required|integer|exists:albarans,id',
+        ]);
+
+        if (Albaran_linea::where('producto_id', $request->producto_id)
+            ->where('albaran_id', $request->albaran_id)
+            ->exists()
+        ) {
+            return response()->json(['message' => 'Esta linea ya existe'], 400);
+        }
+
+        $producto = Producto::findOrFail($request->producto_id);
+
+        $precio = $producto->precio;
+        $importe = $precio * $request->quantity;
+
+        $albaran_linea = Albaran_linea::create([
+            'producto_id' => $producto->id,
+            'quantity'    => $request->quantity,
+            'albaran_id'  => $request->albaran_id,
+            'importe'     => $importe
+        ]);
+
+        $albaran_linea->load('producto:id,nombre,precio,barcode');
+
+        return response()->json($albaran_linea, 201);
     }
 
-    public function show(string $id) {
-        $albaran_linea = Albaran_linea::find($id);
+    public function show(string $id){
+        $albaran_linea = Albaran_linea::with('producto:id,nombre,precio,barcode')
+            ->find($id);
 
         if (!$albaran_linea) {
             return response()->json(['message' => 'Linea no encontrada'], 404);

@@ -8,7 +8,7 @@ use App\Models\Producto;
 use App\Models\Albaran_linea;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-class AlbaranLineaTest extends TestCase
+class AlbaranLineaCreationTest extends TestCase
 {
     use RefreshDatabase;
 

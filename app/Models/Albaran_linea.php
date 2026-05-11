@@ -10,16 +10,15 @@ class Albaran_linea extends Model
 
     protected $fillable = [
         'producto_id',
-        'unidades',
-        'importe',
+        'quantity',
         'albaran_id'
     ];
 
     public function producto(){
-    return $this->hasOne(Producto::class, 'producto_id');
+        return $this->belongsTo(Producto::class, 'producto_id'); 
     }
 
     public function albaran(){
-    return $this->belongsTo(Albaran::class, 'albaran_id');
+        return $this->belongsTo(Albaran::class, 'albaran_id');
     }
 }

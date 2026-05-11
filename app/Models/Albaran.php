@@ -8,7 +8,7 @@ class Albaran extends Model
 {
     protected $table = 'albaranes';
 
-    protected $fillable =['date', 'empresa_id', 'user_id'];
+    protected $fillable =['billNumber', 'date', 'empresa_id', 'user_id'];
 
     public function lineas(){
     return $this->hasMany(AlbaranLinea::class, 'albaran_id');
