@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Producto;
 use App\Models\Albaran_linea;
 use Illuminate\Support\Facades\Log;
 
@@ -10,7 +11,7 @@ class AlbaranLineaController extends Controller
 {
     public function index(){
 
-        return Albaran_linea::with('producto:id,nombre,precio,barcode')->get();
+        return Albaran_linea::with('producto:id,name,price,barcode')->get();
     }
 
     /* public function store(Request $request){
@@ -37,7 +38,7 @@ class AlbaranLineaController extends Controller
         $request->validate([
             'producto_id' => 'required|integer|exists:productos,id',
             'quantity'    => 'required|integer|min:1',
-            'albaran_id'  => 'required|integer|exists:albarans,id',
+            'albaran_id'  => 'required|integer|exists:albaranes,id',
         ]);
 
         if (Albaran_linea::where('producto_id', $request->producto_id)
@@ -49,7 +50,7 @@ class AlbaranLineaController extends Controller
 
         $producto = Producto::findOrFail($request->producto_id);
 
-        $precio = $producto->precio;
+        $precio = $producto->price;
         $importe = $precio * $request->quantity;
 
         $albaran_linea = Albaran_linea::create([
@@ -59,13 +60,13 @@ class AlbaranLineaController extends Controller
             'importe'     => $importe
         ]);
 
-        $albaran_linea->load('producto:id,nombre,precio,barcode');
+        $albaran_linea->load('producto:id,name,price,barcode');
 
-        return response()->json($albaran_linea, 201);
+        return response()->json($albaran_linea, 201); 
     }
 
     public function show(string $id){
-        $albaran_linea = Albaran_linea::with('producto:id,nombre,precio,barcode')
+        $albaran_linea = Albaran_linea::with('producto:id,name,price,barcode')
             ->find($id);
 
         if (!$albaran_linea) {

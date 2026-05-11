@@ -11,6 +11,7 @@ class Albaran_linea extends Model
     protected $fillable = [
         'producto_id',
         'quantity',
+        'importe',
         'albaran_id'
     ];
 

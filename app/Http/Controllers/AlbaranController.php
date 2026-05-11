@@ -8,7 +8,6 @@ use App\Models\Albaran;
 class AlbaranController extends Controller
 {
     public function index(){
-        /* return Albaran::all(); */
         return Albaran::with('empresa:nombre')->get();
     }
 
@@ -27,7 +26,6 @@ class AlbaranController extends Controller
     }
 
     public function show(string $id) {
-        /* $albaran = Albaran::find($id); */
         $albaran = Albaran::with('empresa:nombre')->find($id);
 
         if (!$albaran) {
