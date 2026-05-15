@@ -129,10 +129,13 @@ class CompanyCreationTest extends TestCase
         $response->assertStatus(422)
                  ->assertJsonValidationErrors([
                     'name',
-                 ]); // añadir mensaje?
+                 ])
+                 ->assertJson([
+                    'message' => 'The name field must not be greater than 200 characters.',
+                 ]); 
     }
 
-    /* public function test_cannot_create_empresa_with_existing_name(): void
+    public function test_cannot_create_empresa_with_existing_name(): void
     {
         $token = $this->loginAndGetToken();
 
@@ -148,8 +151,7 @@ class CompanyCreationTest extends TestCase
                  ->assertJson([
                     'message' => 'Esta empresa ya existe',
                  ]);
-    } */ // Creo que no está contemplado
-
+    } 
     public function test_user_can_create_empresa_successfully(): void
     {
         $token = $this->loginAndGetToken();
@@ -222,7 +224,10 @@ class CompanyCreationTest extends TestCase
 
         $response->assertStatus(422)
                  ->assertJsonValidationErrors([
-                    'name', //mensaje??
+                    'name', 
+                 ])
+                 ->assertJson([
+                    'message' => 'The name field must not be greater than 200 characters.',
                  ]);
     }
 

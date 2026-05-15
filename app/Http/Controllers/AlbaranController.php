@@ -7,45 +7,70 @@ use App\Models\Albaran;
 
 class AlbaranController extends Controller
 {
-    public function index(){
-        return Albaran::with('empresa:nombre')->get();
+    public function total($id)
+    {
+        $albaran = Albaran::findOrFail($id);
+
+        $total = $albaran->computeTotal();
+
+        return response()->json([
+            'albaran_id' => $albaran->id,
+            'total' => $total
+        ]);
+    }
+    public function index()
+    {
+        $totales = // for con totales -> crear variable donde se guarden los importes;
+
+            $albaranes = Albaran::with('empresa:nombre')->get();
+
+        $resultado-> // $albaran[i] con total [i];
+
+
+
+            
+        return $resultado;
     }
 
-    public function store(Request $request){
-        
-    $request->validate([
-        'billNumber' => 'required|string',
-        'date'       => 'required|date',
-        'empresa_id' => 'required|integer',
-        'user_id'    => 'required|integer',
-    ]);
+    public function store(Request $request)
+    {
+
+        $request->validate([
+            'bill_number' => 'required|string',
+            'date' => 'required|date',
+            'empresa_id' => 'required|integer',
+            'user_id' => 'required|integer',
+        ]);
 
         $albaran = Albaran::create($request->all());
 
         return response()->json($albaran, 201);
     }
 
-    public function show(string $id) {
+    public function show(string $id)
+    {
         $albaran = Albaran::with('empresa:nombre')->find($id);
 
         if (!$albaran) {
             return response()->json(['message' => 'Albaran no encontrado'], 404);
         }
 
+        $albaran['total'] = $albaran->total($id);
         return response()->json($albaran, 200);
     }
 
-    public function update(Request $request, string $id) {
+    public function update(Request $request, string $id)
+    {
         $albaran = Albaran::find($id);
 
-        if(!$albaran) {
+        if (!$albaran) {
             return response()->json(['message' => 'Albaran no encontrado'], 404);
         }
 
         $request->validate([
-            'date'       => 'required|date',
+            'date' => 'required|date',
             'empresa_id' => 'required|integer|exists:empresas,id',
-            'user_id'    => 'required|integer|exists:users,id',
+            'user_id' => 'required|integer|exists:users,id',
         ]);
 
         $albaran->update($request->all());
@@ -53,10 +78,11 @@ class AlbaranController extends Controller
         return response()->json($albaran, 201);
     }
 
-    public function destroy(string $id){
+    public function destroy(string $id)
+    {
         $albaran = Albaran::find($id);
 
-        if(!$albaran) {
+        if (!$albaran) {
             return response()->json(['message' => 'Albaran no encontrado'], 404);
         }
 

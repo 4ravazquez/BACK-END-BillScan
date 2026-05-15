@@ -2,17 +2,17 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
 use App\Models\User;
 use App\Models\Empresa;
 use App\Models\Producto;
 use App\Models\Albaran;
 use App\Models\Albaran_linea;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class AlbaranCreationTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseMigrations;
 
     protected string $token;
     protected User $user;
@@ -52,49 +52,54 @@ class AlbaranCreationTest extends TestCase
             'date' => now(),
             'empresa_id' => $this->empresa->id,
             'user_id' => $this->user->id,
+            'bill_number' => 'ALB-873',
         ]);
 
         $response = $this->withToken($this->token)
-                         ->getJson('/api/albaranes');
+            ->getJson('/api/albaranes');
 
         $response->assertStatus(200)
-                 ->assertJsonStructure([
-                    '*' => [
-                        'id',
-                        'date',
-                        'empresa_id',
-                        'user_id',
-                    ]
-                 ]);
+            ->assertJsonStructure([
+                '*' => [
+                    'id',
+                    'date',
+                    'empresa_id',
+                    'user_id',
+                    'bill_number',
+                ]
+            ]);
     }
 
     public function test_show_returns_404_if_not_found(): void
     {
         $response = $this->withToken($this->token)
-                         ->getJson('/api/albaranes/99999');
+            ->getJson('/api/albaranes/99999');
 
         $response->assertStatus(404)
-                 ->assertJson([
-                    'message' => 'Albaran no encontrado',
-                 ]);
+            ->assertJson([
+                'message' => 'Albaran no encontrado',
+            ]);
     }
 
     public function test_show_returns_albaran(): void
     {
         $albaran = Albaran::factory()->create([
+            'date' => now(),
             'empresa_id' => $this->empresa->id,
             'user_id' => $this->user->id,
+            'bill_number' => 'ALB-873',
         ]);
 
         $response = $this->withToken($this->token)
-                         ->getJson("/api/albaranes/{$albaran->id}");
+            ->getJson("/api/albaranes/{$albaran->id}");
 
         $response->assertStatus(200)
-                 ->assertJson([
-                    'id' => $albaran->id,
-                    'empresa_id' => $this->empresa->id,
-                    'user_id' => $this->user->id,
-                 ]);
+            ->assertJson([
+                'id' => $albaran->id,
+                'empresa_id' => $this->empresa->id,
+                'user_id' => $this->user->id,
+                'bill_number' => $albaran->bill_number,
+            ]);
     }
 
     // =========================
@@ -111,14 +116,31 @@ class AlbaranCreationTest extends TestCase
     public function test_validation_fails_if_empty(): void
     {
         $response = $this->withToken($this->token)
-                         ->postJson('/api/albaranes', []);
+            ->postJson('/api/albaranes', []);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'date',
-                    'empresa_id',
-                    'user_id'
-                 ]);
+            ->assertJsonValidationErrors([
+                'date',
+                'empresa_id',
+                'user_id',
+                'bill_number',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'bill_number' => [
+                        'The bill number field is required.'
+                    ],
+                    'date' => [
+                        'The date field is required.'
+                    ],
+                    'empresa_id' => [
+                        'The empresa id field is required.'
+                    ],
+                    'user_id' => [
+                        'The user id field is required.'
+                    ]
+                ]
+            ]);
     }
 
     public function test_date_must_be_valid(): void
@@ -127,10 +149,18 @@ class AlbaranCreationTest extends TestCase
             'date' => 'no-es-fecha',
             'empresa_id' => $this->empresa->id,
             'user_id' => $this->user->id,
+            'bill_number' => 'ALB-873',
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors(['date']);
+            ->assertJsonValidationErrors(['date'])
+            ->assertJson([
+                'errors' => [
+                    'date' => [
+                        'The date field must be a valid date.'
+                    ]
+                ]
+            ]);
     }
 
     public function test_can_create_albaran_successfully(): void
@@ -139,22 +169,28 @@ class AlbaranCreationTest extends TestCase
             'date' => now()->toDateString(),
             'empresa_id' => $this->empresa->id,
             'user_id' => $this->user->id,
+            'bill_number' => 'ALB-873',
         ];
 
         $response = $this->withToken($this->token)
-                         ->postJson('/api/albaranes', $data);
+            ->postJson('/api/albaranes', $data);
 
         $response->assertStatus(201)
-                 ->assertJsonStructure([
-                    'id',
-                    'date',
-                    'empresa_id',
-                    'user_id',
-                 ]);
+            ->assertJsonStructure([
+                'id',
+                'date',
+                'empresa_id',
+                'user_id',
+                'bill_number',
+            ]);
+
+        $dataResponse = $response->json();
 
         $this->assertDatabaseHas('albaranes', [
             'empresa_id' => $this->empresa->id,
             'user_id' => $this->user->id,
+            'bill_number' => $dataResponse['bill_number'],
+            'date' => $dataResponse['date'],
         ]);
     }
 
@@ -165,18 +201,20 @@ class AlbaranCreationTest extends TestCase
     public function test_update_returns_404_if_not_found(): void
     {
         $response = $this->withToken($this->token)
-                         ->putJson('/api/albaranes/99999', [
-                            'date' => now(),
-                            'empresa_id' => $this->empresa->id,
-                            'user_id' => $this->user->id,
-                         ]);
+            ->putJson('/api/albaranes/99999', [
+                'date' => now(),
+                'empresa_id' => $this->empresa->id,
+                'user_id' => $this->user->id,
+                'bill_number' => 'ALB-873',
+            ]);
 
         $response->assertStatus(404)
-                 ->assertJson([
-                    'message' => 'Albaran no encontrado',
-                 ]);
+            ->assertJson([
+                'message' => 'Albaran no encontrado',
+            ]);
     }
 
+    // Revisar
     public function test_update_fails_validation(): void
     {
         $albaran = Albaran::factory()->create([
@@ -185,14 +223,25 @@ class AlbaranCreationTest extends TestCase
         ]);
 
         $response = $this->withToken($this->token)
-                         ->putJson("/api/albaranes/{$albaran->id}", []);
+            ->putJson("/api/albaranes/{$albaran->id}", []);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'date',
-                    'empresa_id',
-                    'user_id'
-                 ]);
+            ->assertJsonValidationErrors([
+                'date',
+                'empresa_id',
+                'user_id',
+                /* 'bill_number' */
+            ])
+            /*  ->assertJson([
+               'errors' => [
+               'bill_number' => [
+                   'The bill number field is required.'
+               ],
+               'date' => [
+                   'The date field is required.'
+               ]
+            ]
+           ]) */ ;
     }
 
     public function test_update_fails_if_empresa_not_exists(): void
@@ -203,16 +252,17 @@ class AlbaranCreationTest extends TestCase
         ]);
 
         $response = $this->withToken($this->token)
-                         ->putJson("/api/albaranes/{$albaran->id}", [
-                            'date' => now(),
-                            'empresa_id' => 99999,
-                            'user_id' => $this->user->id,
-                         ]);
+            ->putJson("/api/albaranes/{$albaran->id}", [
+                'date' => now(),
+                'empresa_id' => 99999,
+                'user_id' => $this->user->id,
+            ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors(['empresa_id']);
-    }
+            ->assertJsonValidationErrors(['empresa_id']);
+    } // añadir mensaje
 
+    // Revisar
     public function test_update_successfully(): void
     {
         $albaran = Albaran::factory()->create([
@@ -223,14 +273,14 @@ class AlbaranCreationTest extends TestCase
         $newEmpresa = Empresa::factory()->create();
 
         $response = $this->withToken($this->token)
-                         ->putJson("/api/albaranes/{$albaran->id}", [
-                            'date' => now()->addDay()->toDateString(),
-                            'empresa_id' => $newEmpresa->id,
-                            'user_id' => $this->user->id,
-                         ]);
+            ->putJson("/api/albaranes/{$albaran->id}", [
+                'date' => now()->addDay()->toDateString(),
+                'empresa_id' => $newEmpresa->id,
+                'user_id' => $this->user->id,
+            ]);
 
         $response->assertStatus(201)
-                 ->assertJsonPath('empresa_id', $newEmpresa->id);
+            ->assertJsonPath('empresa_id', $newEmpresa->id);
 
         $this->assertDatabaseHas('albaranes', [
             'id' => $albaran->id,
@@ -245,7 +295,7 @@ class AlbaranCreationTest extends TestCase
     public function test_delete_returns_404_if_not_found(): void
     {
         $response = $this->withToken($this->token)
-                         ->deleteJson('/api/albaranes/99999');
+            ->deleteJson('/api/albaranes/99999');
 
         $response->assertStatus(404);
     }
@@ -258,13 +308,13 @@ class AlbaranCreationTest extends TestCase
         ]);
 
         // Creamos líneas asociadas (caso real)
-        Albaran_linea::factory()->create([
+        AlbaranLinea::factory()->create([
             'albaran_id' => $albaran->id,
             'producto_id' => $this->producto->id,
         ]);
 
         $response = $this->withToken($this->token)
-                         ->deleteJson("/api/albaranes/{$albaran->id}");
+            ->deleteJson("/api/albaranes/{$albaran->id}");
 
         $response->assertStatus(204);
 

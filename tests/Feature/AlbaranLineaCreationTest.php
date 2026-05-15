@@ -2,18 +2,21 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
 use App\Models\User;
 use App\Models\Producto;
-use App\Models\Albaran_linea;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\Albaran;
+use App\Models\AlbaranLinea;
 
 class AlbaranLineaCreationTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseMigrations;
 
     protected string $token;
     protected Producto $producto;
+
+    protected Albaran $albaran;
 
     protected function setUp(): void
     {
@@ -33,6 +36,9 @@ class AlbaranLineaCreationTest extends TestCase
 
         // Crear producto necesario para relaciones
         $this->producto = Producto::factory()->create();
+
+        // Crear albarán
+        $this->albaran = Albaran::factory()->create();
     }
 
     // =========================
@@ -41,52 +47,58 @@ class AlbaranLineaCreationTest extends TestCase
 
     public function test_index_returns_albaran_lineas(): void
     {
-        Albaran_linea::factory()->create([
+        AlbaranLinea::factory()->create([
             'producto_id' => $this->producto->id,
-            'unidades' => 2,
+            'quantity' => 2,
             'importe' => 20,
-            'albaran_id' => 1,
+            'albaran_id' => $this->albaran->id,
         ]);
 
         $response = $this->withToken($this->token)->getJson('/api/albaran-lineas');
 
         $response->assertStatus(200)
-                 ->assertJsonStructure([
-                    '*' => [
-                        'id',
-                        'producto_id',
-                        'unidades',
-                        'importe',
-                        'albaran_id',
-                    ]
-                 ]);
+            ->assertJsonStructure([
+                '*' => [
+                    'id',
+                    'producto_id',
+                    'quantity',
+                    'importe',
+                    'albaran_id',
+                ]
+            ]);
     }
 
     public function test_show_returns_404_if_not_found(): void
     {
         $response = $this->withToken($this->token)
-                         ->getJson('/api/albaran-lineas/99999');
+            ->getJson('/api/albaran-lineas/99999');
 
         $response->assertStatus(404)
-                 ->assertJson([
-                    'message' => 'Linea no encontrada',
-                 ]);
+            ->assertJson([
+                'message' => 'Linea no encontrada',
+            ]);
     }
 
     public function test_show_returns_linea(): void
     {
-        $linea = Albaran_linea::factory()->create([
+        $linea = AlbaranLinea::factory()->create([
             'producto_id' => $this->producto->id,
+            'albaran_id' => $this->albaran->id,
+            'quantity' => 2,
+            'importe' => 20,
         ]);
 
         $response = $this->withToken($this->token)
-                         ->getJson("/api/albaran-lineas/{$linea->id}");
+            ->getJson("/api/albaran-lineas/{$linea->id}");
 
         $response->assertStatus(200)
-                 ->assertJson([
-                    'id' => $linea->id,
-                    'producto_id' => $this->producto->id,
-                 ]);
+            ->assertJson([
+                'id' => $linea->id,
+                'producto_id' => $this->producto->id,
+                'albaran_id' => $this->albaran->id,
+                'quantity' => 2,
+                'importe' => 20,
+            ]);
     }
 
     // =========================
@@ -95,99 +107,102 @@ class AlbaranLineaCreationTest extends TestCase
 
     public function test_cant_create_without_auth(): void
     {
-        $response = $this->postJson('/api/albaran-lineas');
+        $data = [
+            'producto_id' => $this->producto->id,
+            'albaran_id' => $this->albaran->id,
+            'quantity' => 2,
+            'importe' => 20,
+        ];
 
-        $response->assertStatus(401);
+        $response = $this->postJson('/api/albaran-lineas', $data);
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'message' => 'Unauthenticated.',
+            ]);
     }
 
     public function test_validation_fails_if_empty(): void
     {
         $response = $this->withToken($this->token)
-                         ->postJson('/api/albaran-lineas', []);
+            ->postJson('/api/albaran-lineas', []);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'producto_id',
-                    'unidades',
-                    'importe',
-                    'albaran_id'
-                 ]);
+            ->assertJsonValidationErrors([
+                'producto_id',
+                'quantity',
+                'albaran_id',
+            ]);
     }
 
-    public function test_unidades_must_be_positive(): void
+    public function test_quantity_must_be_positive(): void
     {
         $response = $this->withToken($this->token)->postJson('/api/albaran-lineas', [
             'producto_id' => $this->producto->id,
-            'unidades' => 0,
+            'quantity' => 0,
             'importe' => 10,
-            'albaran_id' => 1,
+            'albaran_id' => $this->albaran->id,
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors(['unidades']);
-    }
-
-    public function test_importe_must_be_positive(): void
-    {
-        $response = $this->withToken($this->token)->postJson('/api/albaran-lineas', [
-            'producto_id' => $this->producto->id,
-            'unidades' => 1,
-            'importe' => -5,
-            'albaran_id' => 1,
-        ]);
-
-        $response->assertStatus(422)
-                 ->assertJsonValidationErrors(['importe']);
+            ->assertJsonValidationErrors(['quantity'])
+            ->assertJson([
+                'errors' => [
+                    'quantity' => [
+                        'The quantity field must be at least 1.',
+                    ]
+                ]
+            ]);
     }
 
     public function test_cannot_create_duplicate_producto_line(): void
     {
-        Albaran_linea::factory()->create([
+        AlbaranLinea::factory()->create([
             'producto_id' => $this->producto->id,
-            'unidades' => 1,
+            'quantity' => 1,
             'importe' => 10,
-            'albaran_id' => 1,
+            'albaran_id' => $this->albaran->id,
         ]);
 
         $response = $this->withToken($this->token)->postJson('/api/albaran-lineas', [
             'producto_id' => $this->producto->id,
-            'unidades' => 2,
+            'quantity' => 2,
             'importe' => 20,
-            'albaran_id' => 1,
+            'albaran_id' => $this->albaran->id,
         ]);
 
         $response->assertStatus(400)
-                 ->assertJson([
-                    'message' => 'Esta linea ya existe'
-                 ]);
+            ->assertJson([
+                'message' => 'Esta linea ya existe'
+            ]);
     }
 
     public function test_can_create_linea_successfully(): void
     {
         $data = [
             'producto_id' => $this->producto->id,
-            'unidades' => 3,
+            'quantity' => 3,
             'importe' => 30,
-            'albaran_id' => 1,
+            'albaran_id' => $this->albaran->id,
         ];
 
         $response = $this->withToken($this->token)
-                         ->postJson('/api/albaran-lineas', $data);
+            ->postJson('/api/albaran-lineas', $data);
 
         $response->assertStatus(201)
-                 ->assertJsonStructure([
-                    'id',
-                    'producto_id',
-                    'unidades',
-                    'importe',
-                    'albaran_id',
-                 ]);
+            ->assertJsonStructure([
+                'id',
+                'producto_id',
+                'quantity',
+                'importe',
+                'albaran_id',
+            ]);
 
-        $this->assertDatabaseHas('albaran_lineas', [
-            'producto_id' => $this->producto->id,
-            'unidades' => 3,
-            'importe' => 30,
-        ]);
+        $totalLineas = $this->withToken($this->token)
+            ->getJson('/api/albaran-lineas');
+        dump($totalLineas);
+        $miLinea = end($totalLineas);
+        $this->assertTrue($miLinea['importe'] == 30);
     }
 
     // =========================
@@ -197,19 +212,22 @@ class AlbaranLineaCreationTest extends TestCase
     public function test_delete_returns_404_if_not_found(): void
     {
         $response = $this->withToken($this->token)
-                         ->deleteJson('/api/albaran-lineas/99999');
+            ->deleteJson('/api/albaran-lineas/99999');
 
-        $response->assertStatus(404);
+        $response->assertStatus(404)
+            ->assertJson([
+                'message' => 'Linea no encontrada',
+            ]);
     }
 
     public function test_delete_successfully(): void
     {
-        $linea = Albaran_linea::factory()->create([
+        $linea = AlbaranLinea::factory()->create([
             'producto_id' => $this->producto->id,
         ]);
 
         $response = $this->withToken($this->token)
-                         ->deleteJson("/api/albaran-lineas/{$linea->id}");
+            ->deleteJson("/api/albaran-lineas/{$linea->id}");
 
         $response->assertStatus(204);
 

@@ -211,7 +211,14 @@ class UserCreationTest extends TestCase
         $response->assertStatus(422)
                  ->assertJsonValidationErrors([
                     'email',
-                 ]); //mensaje??
+                 ])
+                 ->assertJson([
+                    'errors' => [
+                    'email' => [
+                        'The email field must be a valid email address.' 
+                    ],
+                 ]
+                ]);
     }
 
     public function test_password_must_have_at_least_8_characters(): void
@@ -228,7 +235,14 @@ class UserCreationTest extends TestCase
         $response->assertStatus(422)
                  ->assertJsonValidationErrors([
                     'password',
-                 ]); //mensaje?
+                 ])
+                 ->assertJson([
+                    'errors' => [
+                    'password' => [
+                        'The password field must be at least 8 characters.' 
+                    ],
+                 ]
+                ]);
     }
 
     public function test_password_confirmation_must_match(): void
@@ -245,7 +259,14 @@ class UserCreationTest extends TestCase
         $response->assertStatus(422)
                  ->assertJsonValidationErrors([
                     'password',
-                 ]); //mensaje?
+                 ])
+                 ->assertJson([
+                    'errors' => [
+                    'password' => [
+                        'The password field confirmation does not match.' 
+                    ],
+                 ]
+                ]);
     }
 
     public function test_cannot_create_user_with_existing_email(): void
@@ -266,7 +287,7 @@ class UserCreationTest extends TestCase
         $response->assertStatus(422)
                  ->assertJsonValidationErrors([
                     'email',
-                 ]); //mensaje?
+                 ]); 
     }
 
 
@@ -330,7 +351,20 @@ class UserCreationTest extends TestCase
                     'name',
                     'email',
                     'password',
-                 ]); //mensaje?
+                 ])
+                 ->assertJson([
+                    'errors' => [
+                    'name' => [
+                        'The name field is required.'
+                    ],
+                    'email' => [
+                        'The email field is required.'
+                    ],
+                    'password' => [
+                        'The password field is required.'
+                    ],
+                 ]
+                ]); 
     }
 
     public function test_update_fails_when_email_is_invalid(): void
@@ -349,7 +383,14 @@ class UserCreationTest extends TestCase
         $response->assertStatus(422)
                  ->assertJsonValidationErrors([
                     'email',
-                 ]); //mensaje?
+                 ])
+                  ->assertJson([
+                    'errors' => [
+                    'email' => [
+                        'The email field must be a valid email address.' 
+                    ],
+                 ]
+                ]);
     }
 
     public function test_update_fails_when_password_confirmation_does_not_match(): void
@@ -368,7 +409,14 @@ class UserCreationTest extends TestCase
         $response->assertStatus(422)
                  ->assertJsonValidationErrors([
                     'password',
-                 ]); //mensaje?
+                 ])
+                 ->assertJson([
+                    'errors' => [
+                    'password' => [
+                        'The password field confirmation does not match.'
+                    ],
+                 ]
+                ]); 
     }
 
     public function test_update_user_successfully(): void

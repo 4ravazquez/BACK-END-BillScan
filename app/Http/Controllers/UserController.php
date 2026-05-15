@@ -19,7 +19,7 @@ class UserController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        if (User::where('name', '=', $request->input('name'))->first()){
+        if (User::where('email', '=', $request->input('email'))->first()){
             return response()->json(['message' => 'Esta usuario ya existe'], 400);
         }
 
@@ -47,7 +47,7 @@ class UserController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:200',
-            'email' => 'required|string|email|unique:users,email',
+            'email' => 'required|string|email',
             'password' => 'required|string|min:8|confirmed',
         ]);
 

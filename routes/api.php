@@ -12,36 +12,17 @@ use App\Models\User;
 
 // Rutas protegidas
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', function(Request $request){
+    Route::get('/user', function (Request $request) {
         return $request->user();
-    }); 
+    });
 
     Route::apiResource('products', ProductoController::class);
     Route::apiResource('empresas', EmpresaController::class);
     Route::apiResource('users', UserController::class);
     Route::apiResource('albaran-lineas', AlbaranLineaController::class);
     Route::apiResource('albaranes', AlbaranController::class);
-}); 
+});
 
-// Ruta para obtener token
-/* Route::post('/login', function (Request $request) {
-    $request->validate([
-        'email' => 'required|email',
-        'password' => 'required',
-    ]);
-
-    $user = User::where('email', $request->email)->first();
-
-    if (! $user || ! Hash::check($request->password, $user->password)) {
-        return response()->json(['message' => 'Credenciales incorrectas'], 401);
-    }
-
-    $token = $user->createToken('api-token');
-
-    return response()->json([
-        'token' => $token->plainTextToken
-    ]);
-}); */
 
 // Ruta para obtener token
 Route::post('/login', function (Request $request) {
@@ -56,10 +37,3 @@ Route::post('/login', function (Request $request) {
 
     return response()->json(['token' => $token]);
 });
-
-// Revocar los tokens
-/* Route::post('/logout', function (Request $request) {
-    $request->user()->currentAccessToken()->delete();
-
-    return response()->json(['message' => 'Logout correcto']);
-})->middleware('auth:sanctum'); */

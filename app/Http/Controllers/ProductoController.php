@@ -6,8 +6,6 @@ use Illuminate\Http\Request;
 use App\Models\Producto;
 use Illuminate\Support\Facades\Log;
 
-// Añadir imagen
-
 class ProductoController extends Controller
 {
     public function index(){

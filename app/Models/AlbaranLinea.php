@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class Albaran_linea extends Model
+class AlbaranLinea extends Model
 {
+    use HasFactory;
+    
     protected $table = 'albaran_lineas';
 
     protected $fillable = [
@@ -13,6 +16,10 @@ class Albaran_linea extends Model
         'quantity',
         'importe',
         'albaran_id'
+    ];
+
+    protected $casts = [
+        'importe' => 'decimal:2',
     ];
 
     public function producto(){

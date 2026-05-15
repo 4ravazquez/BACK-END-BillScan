@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('albaran_lineas', function (Blueprint $table) {
-            $table->float('importe',precision: 6)->nullable();
+            $table->float('importe',precision: 2)->nullable();
         });
     }
 
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('productos', function (Blueprint $table) {
+        Schema::table('albaran_lineas', function (Blueprint $table) {
             $table->dropColumn('importe');
         });
     }

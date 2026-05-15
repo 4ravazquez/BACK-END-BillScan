@@ -50,6 +50,7 @@ use RefreshDatabase;
                     '*' => [
                         'id',
                         'name',
+                        'image', 
                         'barcode',
                         'price',
                         'description',
@@ -249,7 +250,7 @@ use RefreshDatabase;
         $response = $this->withToken($token)->postJson('/api/products', [
             'name' => 'Producto test',
             'barcode' => '1234567890123',
-            'price' => 'abc', // no numérico
+            'price' => 'abc', 
             'description' => 'Algo',
         ]);
 
@@ -270,7 +271,7 @@ use RefreshDatabase;
         $response = $this->withToken($token)->postJson('/api/products', [
             'name' => 'Producto test',
             'barcode' => '1234567890123',
-            'price' => -5, // negativo
+            'price' => -5,
             'description' => 'Algo',
         ]);
 
@@ -285,30 +286,6 @@ use RefreshDatabase;
                   ]
                  ]);
     }
-
-    /* public function test_cannot_create_product_with_existing_barcode(): void {
-        $token = $this->loginAndGetToken();
-
-        $producto = Producto::factory()->create([
-            'name' => 'Producto test',
-            'barcode' => '1234567890123',
-            'price' => 10,
-        ]);
-
-        $listAllProducts = $this->getJson('/api/products');
-        $listAllProducts->assertStatus(200);
-        $ProductBarcode = $listAllProducts[0]->get('barcode');
-        $this->assertNotNull($listAllProducts[0]->get('id'));
-
-        $response = $this->withToken($token)->postJson('/api/products', [
-            'name' => 'Producto test',
-            'barcode' => $ProductBarcode,
-            'price' => 10.00, 
-        ]);
-
-        $response->assertStatus(400)
-                 ->assertJson(['message' => 'Este producto ya existe']);
-    }  */// Revisar que en listAllProducts tiene que devolver un array de un producto. El que devuelva con el indice 0 cojo el barcode. Y lo uso para crearlo.
 
     public function test_cannot_create_product_with_existing_barcode(): void {
         $token = $this->loginAndGetToken();
@@ -345,6 +322,7 @@ use RefreshDatabase;
         $data = [
             'name' => 'Producto test',
             'barcode' => '1234567890123',
+            'image' => 'url',
             'price' => 10.5,
             'description' => 'Producto de prueba',
         ];
@@ -355,6 +333,7 @@ use RefreshDatabase;
                  ->assertJsonStructure([
                         'id',
                         'name',
+                        'image',
                         'barcode',
                         'price',
                         'description',
@@ -362,6 +341,7 @@ use RefreshDatabase;
 
         $this->assertDatabaseHas('productos', [
             'name' => 'Producto test',
+            'image' => 'url',
             'barcode' => '1234567890123',
             'price' => 10.5,
             'description' => 'Producto de prueba',
