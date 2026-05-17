@@ -7,32 +7,40 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Albaran extends Model
 {
-    use HasFactory;
-    
-    protected $table = 'albaranes';
+  use HasFactory;
 
-    protected $fillable =['bill_number', 'date', 'empresa_id', 'user_id', 'total'];
+  protected $table = 'albaranes';
 
-    public function computeTotal(){
-      $total = $this->lineas()->sum('importe');
+  protected $fillable = ['bill_number', 'date', 'empresa_id', 'user_id', 'total'];
 
-      $this->total = $total;
+  public function computeTotal()
+  {
+    $total = $this->lineas()->sum('importe');
 
-      $this->save();
+    $this->update([
+      'total' => $total
+    ]); // Así guarda solo el total
 
-      return $total;
-    }
+    /* $this->total = $total;
 
-    public function lineas(){
-      return $this->hasMany(AlbaranLinea::class, 'albaran_id');
-    }
+    $this->save(); */
 
-    public function empresa(){
-      return $this->belongsTo(Empresa::class);
-    }
+    return $total;
+  }
 
-    public function user(){
-      return $this->belongsTo(User::class);
-    }
+  public function lineas()
+  {
+    return $this->hasMany(AlbaranLinea::class, 'albaran_id');
+  }
+
+  public function empresa()
+  {
+    return $this->belongsTo(Empresa::class);
+  }
+
+  public function user()
+  {
+    return $this->belongsTo(User::class);
+  }
 
 }

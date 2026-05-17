@@ -4,14 +4,14 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Producto;
+use App\Models\Albaran;
 use App\Models\AlbaranLinea;
-use Illuminate\Support\Facades\Log;
+/* use Illuminate\Support\Facades\Log; */
 
 class AlbaranLineaController extends Controller
 {
     public function index()
     {
-
         return AlbaranLinea::with('producto:id,name,price,barcode')->get();
     }
 
@@ -37,28 +37,31 @@ class AlbaranLineaController extends Controller
         $precio = $producto->price;
         $importe = $precio * $request->quantity;
 
-        $albaran_linea = AlbaranLinea::create([
+        $albaranLinea = AlbaranLinea::create([
             'producto_id' => $producto->id,
             'quantity' => $request->quantity,
             'albaran_id' => $request->albaran_id,
             'importe' => $importe
         ]);
 
-        $albaran_linea->load('producto:id,name,price,barcode');
+        // recalcular total
+        $albaranLinea->albaran->computeTotal();
 
-        return response()->json($albaran_linea, 201);
+        $albaranLinea->load('producto:id,name,price,barcode');
+
+        return response()->json($albaranLinea, 201);
     }
 
     public function show(string $id)
     {
-        $albaran_linea = AlbaranLinea::with('producto:id,name,price,barcode')
+        $albaranLinea = AlbaranLinea::with('producto:id,name,price,barcode')
             ->find($id);
 
-        if (!$albaran_linea) {
+        if (!$albaranLinea) {
             return response()->json(['message' => 'Linea no encontrada'], 404);
         }
 
-        return response()->json($albaran_linea, 200);
+        return response()->json($albaranLinea, 200);
     }
 
     public function update(Request $request, string $id)
@@ -88,6 +91,9 @@ class AlbaranLineaController extends Controller
             'importe' => $importe,
         ]);
 
+        // recalcular total
+        $albaranLinea->albaran->computeTotal();
+
         $albaranLinea->load('producto:id,name,price,barcode');
 
         return response()->json($albaranLinea, 200);
@@ -95,13 +101,20 @@ class AlbaranLineaController extends Controller
 
     public function destroy(string $id)
     {
-        $albaran_linea = AlbaranLinea::find($id);
+        $albaranLinea = AlbaranLinea::find($id);
 
-        if (!$albaran_linea) {
+        if (!$albaranLinea) {
             return response()->json(['message' => 'Linea no encontrada'], 404);
         }
 
-        $albaran_linea->delete();
+        // guardamos referencia antes de borrar
+        $albaran = $albaranLinea->albaran;
+        $albaranLinea->delete();
+
+        // recalcular total
+        $albaran->computeTotal();
+
+        $albaranLinea->delete();
 
         return response()->json(['message' => 'Linea eliminada correctamente'], 204);
     }

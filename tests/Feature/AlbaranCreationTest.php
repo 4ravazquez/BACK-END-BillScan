@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Models\Empresa;
 use App\Models\Producto;
 use App\Models\Albaran;
-use App\Models\Albaran_linea;
+use App\Models\AlbaranLinea;
 
 class AlbaranCreationTest extends TestCase
 {
@@ -66,6 +66,7 @@ class AlbaranCreationTest extends TestCase
                     'empresa_id',
                     'user_id',
                     'bill_number',
+                    'total',
                 ]
             ]);
     }
@@ -99,6 +100,7 @@ class AlbaranCreationTest extends TestCase
                 'empresa_id' => $this->empresa->id,
                 'user_id' => $this->user->id,
                 'bill_number' => $albaran->bill_number,
+                'total' => $albaran->total,
             ]);
     }
 
@@ -111,7 +113,7 @@ class AlbaranCreationTest extends TestCase
         $response = $this->postJson('/api/albaranes');
 
         $response->assertStatus(401);
-    }
+    } // Falla
 
     public function test_validation_fails_if_empty(): void
     {
@@ -214,7 +216,6 @@ class AlbaranCreationTest extends TestCase
             ]);
     }
 
-    // Revisar
     public function test_update_fails_validation(): void
     {
         $albaran = Albaran::factory()->create([
@@ -231,13 +232,13 @@ class AlbaranCreationTest extends TestCase
                 'empresa_id',
                 'user_id',
             ])
-            /*  ->assertJson([
-               'errors' => [
-               'date' => [
-                   'The date field is required.'
-               ]
-            ]
-           ]) */ ;
+            ->assertJson([
+                'errors' => [
+                    'date' => [
+                        'The date field is required.'
+                    ]
+                ]
+            ]);
     }
 
     public function test_update_fails_if_empresa_not_exists(): void
@@ -255,10 +256,16 @@ class AlbaranCreationTest extends TestCase
             ]);
 
         $response->assertStatus(422)
-            ->assertJsonValidationErrors(['empresa_id']);
-    } // añadir mensaje
+            ->assertJsonValidationErrors(['empresa_id'])
+            ->assertJson([
+                'errors' => [
+                    'empresa_id' => [
+                        'The selected empresa id is invalid.'
+                    ]
+                ]
+            ]);
+    }
 
-    // Revisar
     public function test_update_successfully(): void
     {
         $albaran = Albaran::factory()->create([

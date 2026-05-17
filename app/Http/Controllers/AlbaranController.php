@@ -18,16 +18,21 @@ class AlbaranController extends Controller
             'total' => $total
         ]);
     }
+    public function index()
+    {
+        return Albaran::with('empresa:id,name')->get();
+    }
+
     /* public function index()
     {
-        $totales = // for con totales -> crear variable donde se guarden los importes;
+        $albaranes = Albaran::with('empresa:id,name')->get();
 
-            $albaranes = Albaran::with('empresa:nombre')->get();
+        $albaranes = $albaranes->map(function ($albaran) {
+            $albaran->total = $albaran->computeTotal();
+            return $albaran;
+        });
 
-        $resultado-> // $albaran[i] con total [i];
-
-
-        return $resultado;
+        return response()->json($albaranes);
     } */
 
     public function store(Request $request)
@@ -47,14 +52,18 @@ class AlbaranController extends Controller
 
     public function show(string $id)
     {
-        $albaran = Albaran::with('empresa:nombre')->find($id);
+        $albaran = Albaran::with('empresa:id,name')->find($id);
 
         if (!$albaran) {
             return response()->json(['message' => 'Albaran no encontrado'], 404);
         }
 
-        $albaran['total'] = $albaran->total($id);
         return response()->json($albaran, 200);
+
+        /* return response()->json([
+            'albaran' => $albaran,
+            'total' => $albaran->computeTotal()
+        ]); */
     }
 
     public function update(Request $request, string $id)

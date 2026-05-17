@@ -120,7 +120,7 @@ class AlbaranLineaCreationTest extends TestCase
             ->assertJson([
                 'message' => 'Unauthenticated.',
             ]);
-    }
+    } // Falla
 
     public function test_validation_fails_if_empty(): void
     {
@@ -132,7 +132,21 @@ class AlbaranLineaCreationTest extends TestCase
                 'producto_id',
                 'quantity',
                 'albaran_id',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'producto_id' => [
+                        'The producto id field is required.',
+                    ],
+                    'quantity' => [
+                        'The quantity field is required.',
+                    ],
+                    'albaran_id' => [
+                        'The albaran id field is required.',
+                    ]
+                ]
             ]);
+        ;
     }
 
     public function test_quantity_must_be_positive(): void
@@ -198,16 +212,26 @@ class AlbaranLineaCreationTest extends TestCase
                 'albaran_id',
             ]);
 
-        $totalLineas = $this->withToken($this->token)
-            ->getJson('/api/albaran-lineas');
-        dump($totalLineas);
+        $dataResponse = $response->json();
+
+        $this->assertDatabaseHas('albaranes', [
+            'producto_id' => $this->producto->id,
+            'quantity' => $dataResponse['quantity'],
+            'importe' => $dataResponse['importe'],
+            'albaran_id' => $this->albaran->id,
+        ]);
+
+
+        /* $totalLineas = $this->withToken($this->token)
+            ->getJson('/api/albaran-lineas'); */
+        /* dump($totalLineas);
         $miLinea = end($totalLineas);
-        $this->assertTrue($miLinea['importe'] == 30);
-    }
+        $this->assertTrue($miLinea['importe'] == 30); */
+    } // Falla
 
     // =========================
-// TEST UPDATE
-// =========================
+    // TEST UPDATE
+    // =========================
 
     public function test_update_returns_404_if_not_found(): void
     {
@@ -223,10 +247,9 @@ class AlbaranLineaCreationTest extends TestCase
             ]);
     }
 
-    public function test_update_validation_fails_if_empty(): void
+    public function test_update_validation_fails_if_required_fields_missing(): void
     {
         $linea = AlbaranLinea::factory()->create([
-            'producto_id' => $this->producto->id,
             'albaran_id' => $this->albaran->id,
         ]);
 
@@ -237,6 +260,16 @@ class AlbaranLineaCreationTest extends TestCase
             ->assertJsonValidationErrors([
                 'producto_id',
                 'quantity',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'quantity' => [
+                        'The quantity field is required.',
+                    ],
+                    'producto_id' => [
+                        'The producto id field is required.',
+                    ]
+                ]
             ]);
     }
 
@@ -254,7 +287,14 @@ class AlbaranLineaCreationTest extends TestCase
             ]);
 
         $response->assertStatus(422)
-            ->assertJsonValidationErrors(['quantity']);
+            ->assertJsonValidationErrors(['quantity'])
+            ->assertJson([
+                'errors' => [
+                    'quantity' => [
+                        'The quantity field must be at least 1.',
+                    ]
+                ]
+            ]);
     }
 
     public function test_update_fails_if_producto_not_exists(): void
@@ -271,7 +311,14 @@ class AlbaranLineaCreationTest extends TestCase
             ]);
 
         $response->assertStatus(422)
-            ->assertJsonValidationErrors(['producto_id']);
+            ->assertJsonValidationErrors(['producto_id'])
+            ->assertJson([
+                'errors' => [
+                    'producto_id' => [
+                        'The selected producto id is invalid.',
+                    ]
+                ]
+            ]);
     }
 
     public function test_can_update_linea_successfully(): void
@@ -298,7 +345,7 @@ class AlbaranLineaCreationTest extends TestCase
                 'id' => $linea->id,
                 'producto_id' => $productoNuevo->id,
                 'quantity' => 3,
-                'importe' => 45, // 15 * 3
+                'importe' => 45,
             ]);
 
         $this->assertDatabaseHas('albaran_lineas', [
@@ -322,7 +369,7 @@ class AlbaranLineaCreationTest extends TestCase
         ]);
 
         $response->assertStatus(401);
-    }
+    } // Falla
 
     // =========================
     // TEST DELETE

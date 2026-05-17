@@ -11,7 +11,7 @@ use App\Models\Producto;
 class ProductCreationTest extends TestCase
 {
 
-use RefreshDatabase;
+    use RefreshDatabase;
     private function loginAndGetToken(): string
     {
         $user = User::factory()->create([
@@ -34,7 +34,8 @@ use RefreshDatabase;
 
     // Test GET
 
-    public function test_index_returns_products_structure(): void {
+    public function test_index_returns_products_structure(): void
+    {
         $token = $this->loginAndGetToken();
 
         Producto::factory()->create([
@@ -46,35 +47,37 @@ use RefreshDatabase;
         $response = $this->withToken($token)->getJson('/api/products');
 
         $response->assertStatus(200)
-                 ->assertJsonStructure([
-                    '*' => [
-                        'id',
-                        'name',
-                        'image', 
-                        'barcode',
-                        'price',
-                        'description',
-                    ]
-                ])
-                ->assertJsonFragment([
-                  'name' => 'Producto test',
-                  'barcode' => '1234567890123',
-                  'price' => 10,
-                ]);
+            ->assertJsonStructure([
+                '*' => [
+                    'id',
+                    'name',
+                    'image',
+                    'barcode',
+                    'price',
+                    'description',
+                ]
+            ])
+            ->assertJsonFragment([
+                'name' => 'Producto test',
+                'barcode' => '1234567890123',
+                'price' => 10,
+            ]);
     }
 
-    public function test_show_returns_404_if_product_not_found(): void {
+    public function test_show_returns_404_if_product_not_found(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->getJson('/api/products/99999');
 
         $response->assertStatus(404)
-                 ->assertJson([
-                    'message' => 'Producto no encontrado',
-                ]);
+            ->assertJson([
+                'message' => 'Producto no encontrado',
+            ]);
     }
 
-    public function test_show_returns_product(): void {
+    public function test_show_returns_product(): void
+    {
         $token = $this->loginAndGetToken();
 
         $producto = Producto::factory()->create([
@@ -86,33 +89,34 @@ use RefreshDatabase;
         $response = $this->withToken($token)->getJson("/api/products/{$producto->id}");
 
         $response->assertStatus(200)
-                 ->assertJson([
-                    'id' => $producto->id,
-                    'name' => 'Producto test',
-                    'barcode' => '1234567890123',
-                    'price' => 10,
-                 ]);
+            ->assertJson([
+                'id' => $producto->id,
+                'name' => 'Producto test',
+                'barcode' => '1234567890123',
+                'price' => 10,
+            ]);
     }
 
     // Test CREATE
-    
+
     public function test_cant_access_create_product_if_user_isnt_logged(): void
     {
         $response = $this->post('/api/products');
 
         $response->assertStatus(401)
-                 ->assertJson([
-                    'message' => 'Unauthenticated.',
-                 ]);
+            ->assertJson([
+                'message' => 'Unauthenticated.',
+            ]);
     }
 
-    public function test_user_can_not_create_product_with_empty_body(): void {
+    public function test_user_can_not_create_product_with_empty_body(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->postJson('/api/products', []);
         $response->assertStatus(422)
-                 ->assertJson([
-                    'errors' => [
+            ->assertJson([
+                'errors' => [
                     'name' => [
                         'The name field is required.'
                     ],
@@ -122,25 +126,26 @@ use RefreshDatabase;
                     'price' => [
                         'The price field is required.'
                     ],
-                 ]
-                ]);
+                ]
+            ]);
     }
 
-    public function test_user_can_not_create_product_without_all_required_inputs(): void {
+    public function test_user_can_not_create_product_without_all_required_inputs(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->postJson('/api/products', [
-            
+
         ]);
-        
+
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'name',
-                    'price',
-                    'barcode'
-                ])
-                 ->assertJson([
-                    'errors' => [
+            ->assertJsonValidationErrors([
+                'name',
+                'price',
+                'barcode'
+            ])
+            ->assertJson([
+                'errors' => [
                     'name' => [
                         'The name field is required.'
                     ],
@@ -150,11 +155,12 @@ use RefreshDatabase;
                     'price' => [
                         'The price field is required.'
                     ],
-                 ]
-                ]);
-    } 
+                ]
+            ]);
+    }
 
-    public function test_user_can_not_create_product_without_name(): void {
+    public function test_user_can_not_create_product_without_name(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->postJson('/api/products', [
@@ -162,22 +168,23 @@ use RefreshDatabase;
             'price' => 10,
             'description' => 'Algo',
         ]);
-            
+
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'name',
-                 ])
-                 ->assertJson([
-                 'errors' => [
-                     'name' => [
-                         'The name field is required.'
-                     ]
-                  ]
-                 ]);
+            ->assertJsonValidationErrors([
+                'name',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'name' => [
+                        'The name field is required.'
+                    ]
+                ]
+            ]);
 
     }
 
-    public function test_user_can_not_create_product_without_barcode(): void {
+    public function test_user_can_not_create_product_without_barcode(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->postJson('/api/products', [
@@ -185,22 +192,23 @@ use RefreshDatabase;
             'price' => 10,
             'description' => 'Algo',
         ]);
-            
+
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'barcode',
-                 ])
-                 ->assertJson([
-                 'errors' => [
-                     'barcode' => [
-                         'The barcode field is required.'
-                     ]
-                  ]
-                 ]);
+            ->assertJsonValidationErrors([
+                'barcode',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'barcode' => [
+                        'The barcode field is required.'
+                    ]
+                ]
+            ]);
 
     }
 
-    public function test_user_can_not_create_product_without_price(): void {
+    public function test_user_can_not_create_product_without_price(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->postJson('/api/products', [
@@ -208,22 +216,23 @@ use RefreshDatabase;
             'name' => 'chocolate',
             'description' => 'Algo',
         ]);
-            
+
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'price',
-                 ])
-                 ->assertJson([
-                 'errors' => [
-                     'price' => [
-                         'The price field is required.'
-                     ]
-                  ]
-                 ]);
+            ->assertJsonValidationErrors([
+                'price',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'price' => [
+                        'The price field is required.'
+                    ]
+                ]
+            ]);
 
     }
 
-    public function test_barcode_must_have_exactly_13_characters(): void {
+    public function test_barcode_must_have_exactly_13_characters(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->postJson('/api/products', [
@@ -234,38 +243,40 @@ use RefreshDatabase;
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors(['barcode'])
-                 ->assertJson([
-                 'errors' => [
-                     'barcode' => [
-                         'The barcode field must be 13 characters.'
-                     ]
-                  ]
-                 ]);
+            ->assertJsonValidationErrors(['barcode'])
+            ->assertJson([
+                'errors' => [
+                    'barcode' => [
+                        'The barcode field must be 13 characters.'
+                    ]
+                ]
+            ]);
     }
 
-    public function test_price_must_be_numeric(): void {
+    public function test_price_must_be_numeric(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->postJson('/api/products', [
             'name' => 'Producto test',
             'barcode' => '1234567890123',
-            'price' => 'abc', 
+            'price' => 'abc',
             'description' => 'Algo',
         ]);
 
         $response->assertStatus(422)
-                ->assertJsonValidationErrors(['price'])
-                ->assertJson([
-                 'errors' => [
-                     'price' => [
-                         'The price field must be a number.'
-                     ]
-                  ]
-                 ]);
+            ->assertJsonValidationErrors(['price'])
+            ->assertJson([
+                'errors' => [
+                    'price' => [
+                        'The price field must be a number.'
+                    ]
+                ]
+            ]);
     }
 
-    public function test_price_must_be_positive(): void {
+    public function test_price_must_be_positive(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->postJson('/api/products', [
@@ -276,18 +287,19 @@ use RefreshDatabase;
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors(['price'])
-                 ->assertJson([
-                  'errors' => [
-                     'price' => [
+            ->assertJsonValidationErrors(['price'])
+            ->assertJson([
+                'errors' => [
+                    'price' => [
                         'The price field format is invalid.',
                         'The price field must be at least 0.',
-                     ]
-                  ]
-                 ]);
+                    ]
+                ]
+            ]);
     }
 
-    public function test_cannot_create_product_with_existing_barcode(): void {
+    public function test_cannot_create_product_with_existing_barcode(): void
+    {
         $token = $this->loginAndGetToken();
 
         Producto::factory()->create([
@@ -311,12 +323,13 @@ use RefreshDatabase;
         ]);
 
         $response->assertStatus(400)
-                ->assertJson([
-                    'message' => 'Este producto ya existe'
-                ]);
+            ->assertJson([
+                'message' => 'Este producto ya existe'
+            ]);
     }
 
-    public function test_user_can_create_product_successfully(): void {
+    public function test_user_can_create_product_successfully(): void
+    {
         $token = $this->loginAndGetToken();
 
         $data = [
@@ -330,14 +343,14 @@ use RefreshDatabase;
         $response = $this->withToken($token)->postJson('/api/products', $data);
 
         $response->assertStatus(201)
-                 ->assertJsonStructure([
-                        'id',
-                        'name',
-                        'image',
-                        'barcode',
-                        'price',
-                        'description',
-                 ]);
+            ->assertJsonStructure([
+                'id',
+                'name',
+                'image',
+                'barcode',
+                'price',
+                'description',
+            ]);
 
         $this->assertDatabaseHas('productos', [
             'name' => 'Producto test',
@@ -350,7 +363,8 @@ use RefreshDatabase;
 
     // Test PUT - PATCH
 
-    public function test_update_returns_404_if_product_does_not_exist(): void {
+    public function test_update_returns_404_if_product_does_not_exist(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->putJson('/api/products/99999', [
@@ -359,12 +373,13 @@ use RefreshDatabase;
         ]);
 
         $response->assertStatus(404)
-                ->assertJson([
-                    'message' => 'Producto no encontrado',
-                ]);
+            ->assertJson([
+                'message' => 'Producto no encontrado',
+            ]);
     }
 
-    public function test_update_fails_validation_when_required_fields_are_missing(): void {
+    public function test_update_fails_validation_when_required_fields_are_missing(): void
+    {
         $token = $this->loginAndGetToken();
 
         $producto = Producto::factory()->create();
@@ -375,17 +390,18 @@ use RefreshDatabase;
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors(['name'])
-                 ->assertJson([
-                 'errors' => [
-                     'name' => [
-                         'The name field is required.'
-                     ]
-                  ]
-                 ]);
+            ->assertJsonValidationErrors(['name'])
+            ->assertJson([
+                'errors' => [
+                    'name' => [
+                        'The name field is required.'
+                    ]
+                ]
+            ]);
     }
 
-    public function test_update_fails_when_price_is_invalid(): void {
+    public function test_update_fails_when_price_is_invalid(): void
+    {
         $token = $this->loginAndGetToken();
 
         $producto = Producto::factory()->create();
@@ -396,17 +412,18 @@ use RefreshDatabase;
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors(['price'])
-                 ->assertJson([
-                 'errors' => [
-                     'price' => [
-                         'The price field must be a number.'
-                     ]
-                  ]
-                 ]);
+            ->assertJsonValidationErrors(['price'])
+            ->assertJson([
+                'errors' => [
+                    'price' => [
+                        'The price field must be a number.'
+                    ]
+                ]
+            ]);
     }
 
-    public function test_update_fails_when_price_is_negative(): void {
+    public function test_update_fails_when_price_is_negative(): void
+    {
         $token = $this->loginAndGetToken();
 
         $producto = Producto::factory()->create();
@@ -417,18 +434,19 @@ use RefreshDatabase;
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors(['price'])
-                 ->assertJson([
-                 'errors' => [
-                     'price' => [
+            ->assertJsonValidationErrors(['price'])
+            ->assertJson([
+                'errors' => [
+                    'price' => [
                         'The price field format is invalid.',
-                         'The price field must be at least 0.',
-                     ]
-                  ]
-                 ]);
+                        'The price field must be at least 0.',
+                    ]
+                ]
+            ]);
     }
 
-    public function test_update_product_successfully(): void {
+    public function test_update_product_successfully(): void
+    {
         $token = $this->loginAndGetToken();
 
         $producto = Producto::factory()->create([
@@ -442,8 +460,8 @@ use RefreshDatabase;
         ]);
 
         $response->assertStatus(201)
-                 ->assertJsonPath('name', 'Actualizado')
-                 ->assertJsonPath('price', 12.99);
+            ->assertJsonPath('name', 'Actualizado')
+            ->assertJsonPath('price', 12.99);
 
         $this->assertDatabaseHas('productos', [
             'id' => $producto->id,
@@ -453,18 +471,20 @@ use RefreshDatabase;
     }
 
     // Test DELETE
-    public function test_delete_returns_404_if_product_does_not_exist(): void {
+    public function test_delete_returns_404_if_product_does_not_exist(): void
+    {
         $token = $this->loginAndGetToken();
 
         $response = $this->withToken($token)->deleteJson('/api/products/99999');
 
         $response->assertStatus(404)
-                ->assertJson([
-                    'message' => 'Producto no encontrado',
-                ]);
+            ->assertJson([
+                'message' => 'Producto no encontrado',
+            ]);
     }
 
-    public function test_delete_product_successfully(): void {
+    public function test_delete_product_successfully(): void
+    {
         $token = $this->loginAndGetToken();
 
         $producto = Producto::factory()->create();
