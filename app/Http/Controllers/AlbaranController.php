@@ -18,7 +18,7 @@ class AlbaranController extends Controller
             'total' => $total
         ]);
     }
-    public function index()
+    /* public function index()
     {
         $totales = // for con totales -> crear variable donde se guarden los importes;
 
@@ -27,10 +27,8 @@ class AlbaranController extends Controller
         $resultado-> // $albaran[i] con total [i];
 
 
-
-            
         return $resultado;
-    }
+    } */
 
     public function store(Request $request)
     {

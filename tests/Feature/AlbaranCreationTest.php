@@ -230,13 +230,9 @@ class AlbaranCreationTest extends TestCase
                 'date',
                 'empresa_id',
                 'user_id',
-                /* 'bill_number' */
             ])
             /*  ->assertJson([
                'errors' => [
-               'bill_number' => [
-                   'The bill number field is required.'
-               ],
                'date' => [
                    'The date field is required.'
                ]
