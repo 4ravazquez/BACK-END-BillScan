@@ -14,41 +14,81 @@ class AlbaranLineaController extends Controller
         return AlbaranLinea::with('producto:id,name,price,barcode')->get();
     }
 
+    /*  public function store(Request $request)
+     {
+
+         $request->validate([
+             'producto_id' => 'required|integer|exists:productos,id',
+             'quantity' => 'required|integer|min:1',
+             'albaran_id' => 'required|integer|exists:albaranes,id',
+         ]);
+
+         if (
+             AlbaranLinea::where('producto_id', $request->producto_id)
+                 ->where('albaran_id', $request->albaran_id)
+                 ->exists()
+         ) {
+             return response()->json(['message' => 'Esta linea ya existe'], 400);
+         }
+
+         $producto = Producto::findOrFail($request->producto_id);
+
+         $precio = $producto->price;
+         $importe = $precio * $request->quantity;
+
+         $albaranLinea = AlbaranLinea::create([
+             'producto_id' => $producto->id,
+             'quantity' => $request->quantity,
+             'albaran_id' => $request->albaran_id,
+             'importe' => $importe
+         ]);
+
+         // recalcular total
+         $albaranLinea->albaran->computeTotal();
+
+         $albaranLinea->load('producto:id,name,price,barcode');
+
+         return response()->json($albaranLinea, 201);
+     } */
+
     public function store(Request $request)
     {
-
         $request->validate([
             'producto_id' => 'required|integer|exists:productos,id',
             'quantity' => 'required|integer|min:1',
             'albaran_id' => 'required|integer|exists:albaranes,id',
         ]);
 
-        if (
-            AlbaranLinea::where('producto_id', $request->producto_id)
-                ->where('albaran_id', $request->albaran_id)
-                ->exists()
-        ) {
-            return response()->json(['message' => 'Esta linea ya existe'], 400);
-        }
-
         $producto = Producto::findOrFail($request->producto_id);
 
-        $precio = $producto->price;
-        $importe = $precio * $request->quantity;
+        $linea = AlbaranLinea::where('producto_id', $request->producto_id)
+            ->where('albaran_id', $request->albaran_id)
+            ->first();
 
-        $albaranLinea = AlbaranLinea::create([
-            'producto_id' => $producto->id,
-            'quantity' => $request->quantity,
-            'albaran_id' => $request->albaran_id,
-            'importe' => $importe
-        ]);
+        if ($linea) {
 
-        // recalcular total
-        $albaranLinea->albaran->computeTotal();
+            $linea->quantity += $request->quantity;
 
-        $albaranLinea->load('producto:id,name,price,barcode');
+            $linea->importe = $linea->quantity * $producto->price;
 
-        return response()->json($albaranLinea, 201);
+            $linea->save();
+
+        } else {
+
+            $linea = AlbaranLinea::create([
+                'producto_id' => $producto->id,
+                'quantity' => $request->quantity,
+                'albaran_id' => $request->albaran_id,
+                'importe' => $producto->price * $request->quantity,
+            ]);
+        }
+
+        $linea->albaran->computeTotal();
+
+        return response()->json(
+            $linea->load('producto:id,name,price,barcode'),
+            201
+        );
     }
 
     public function show(string $id)
@@ -61,22 +101,6 @@ class AlbaranLineaController extends Controller
         }
 
         return response()->json($albaranLinea, 200);
-    }
-
-    public function lineasByAlbaran(string $albaran_id)
-    {
-        if (!Albaran::find($albaran_id)) {
-            return response()->json(['message' => 'Albarán no encontrado'], 404);
-        }
-
-        $lineas = AlbaranLinea::with('producto:id,name,price,barcode')
-            ->where('albaran_id', $albaran_id)
-            ->get();
-
-        return response()->json([
-            'albaran_id' => (int) $albaran_id,
-            'lineas' => $lineas
-        ], 200);
     }
 
     public function update(Request $request, string $id)

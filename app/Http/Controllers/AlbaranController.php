@@ -23,29 +23,33 @@ class AlbaranController extends Controller
         return Albaran::with('empresa:id,name')->get();
     }
 
-    /* public function index()
-    {
-        $albaranes = Albaran::with('empresa:id,name')->get();
+    /*  public function store(Request $request)
+     {
 
-        $albaranes = $albaranes->map(function ($albaran) {
-            $albaran->total = $albaran->computeTotal();
-            return $albaran;
-        });
+         $request->validate([
+             'bill_number' => 'required|string',
+             'date' => 'required|date',
+             'empresa_id' => 'required|integer',
+             'user_id' => 'required|integer',
+         ]);
 
-        return response()->json($albaranes);
-    } */
+         $albaran = Albaran::create($request->all());
+
+         return response()->json($albaran, 201);
+     } */
 
     public function store(Request $request)
     {
-
         $request->validate([
-            'bill_number' => 'required|string',
-            'date' => 'required|date',
-            'empresa_id' => 'required|integer',
-            'user_id' => 'required|integer',
+            'bill_number' => 'nullable|string'
         ]);
 
-        $albaran = Albaran::create($request->all());
+        $albaran = Albaran::create([
+            'bill_number' => $request->bill_number ?? 'TEMP-' . now()->timestamp,
+            'date' => now(),
+            'user_id' => auth()->id(),
+            'empresa_id' => auth()->user()->empresa_id,
+        ]);
 
         return response()->json($albaran, 201);
     }
@@ -59,11 +63,6 @@ class AlbaranController extends Controller
         }
 
         return response()->json($albaran, 200);
-
-        /* return response()->json([
-            'albaran' => $albaran,
-            'total' => $albaran->computeTotal()
-        ]); */
     }
 
     public function lineasAlbaran(string $id)
@@ -83,7 +82,7 @@ class AlbaranController extends Controller
         ], 200);
     }
 
-    public function update(Request $request, string $id)
+    /* public function update(Request $request, string $id)
     {
         $albaran = Albaran::find($id);
 
@@ -100,6 +99,25 @@ class AlbaranController extends Controller
         $albaran->update($request->all());
 
         return response()->json($albaran, 201);
+    } */
+
+    public function update(Request $request, string $id)
+    {
+        $albaran = Albaran::find($id);
+
+        if (!$albaran) {
+            return response()->json(['message' => 'Albaran no encontrado'], 404);
+        }
+
+        $request->validate([
+            'bill_number' => 'nullable|string|max:100',
+        ]);
+
+        $albaran->update([
+            'bill_number' => $request->bill_number ?? $albaran->bill_number,
+        ]);
+
+        return response()->json($albaran, 200);
     }
 
     public function destroy(string $id)
