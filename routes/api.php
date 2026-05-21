@@ -21,6 +21,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('users', UserController::class);
     Route::apiResource('albaran-lineas', AlbaranLineaController::class);
     Route::apiResource('albaranes', AlbaranController::class);
+    /* Route::get('/albaranes/{id}/lineas', [AlbaranLineaController::class, 'lineasByAlbaran']); */
+    Route::get('/albaranes/{id}/lineas', [AlbaranController::class, 'lineasAlbaran']);
 });
 
 

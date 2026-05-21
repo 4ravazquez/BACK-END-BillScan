@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use App\Models\Producto;
 use App\Models\Albaran;
 use App\Models\AlbaranLinea;
-/* use Illuminate\Support\Facades\Log; */
 
 class AlbaranLineaController extends Controller
 {
@@ -64,6 +63,22 @@ class AlbaranLineaController extends Controller
         return response()->json($albaranLinea, 200);
     }
 
+    public function lineasByAlbaran(string $albaran_id)
+    {
+        if (!Albaran::find($albaran_id)) {
+            return response()->json(['message' => 'Albarán no encontrado'], 404);
+        }
+
+        $lineas = AlbaranLinea::with('producto:id,name,price,barcode')
+            ->where('albaran_id', $albaran_id)
+            ->get();
+
+        return response()->json([
+            'albaran_id' => (int) $albaran_id,
+            'lineas' => $lineas
+        ], 200);
+    }
+
     public function update(Request $request, string $id)
     {
         $albaranLinea = AlbaranLinea::find($id);
@@ -114,7 +129,7 @@ class AlbaranLineaController extends Controller
         // recalcular total
         $albaran->computeTotal();
 
-        $albaranLinea->delete();
+        /*    $albaranLinea->delete(); */
 
         return response()->json(['message' => 'Linea eliminada correctamente'], 204);
     }

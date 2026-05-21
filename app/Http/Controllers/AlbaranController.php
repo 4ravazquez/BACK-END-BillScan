@@ -66,6 +66,23 @@ class AlbaranController extends Controller
         ]); */
     }
 
+    public function lineasAlbaran(string $id)
+    {
+        $albaran = Albaran::with('lineas.producto:id,name,price,barcode')
+            ->find($id);
+
+        if (!$albaran) {
+            return response()->json([
+                'message' => 'Albarán no encontrado'
+            ], 404);
+        }
+
+        return response()->json([
+            'albaran_id' => $albaran->id,
+            'lineas' => $albaran->lineas
+        ], 200);
+    }
+
     public function update(Request $request, string $id)
     {
         $albaran = Albaran::find($id);

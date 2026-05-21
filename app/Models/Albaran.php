@@ -19,11 +19,7 @@ class Albaran extends Model
 
     $this->update([
       'total' => $total
-    ]); // Así guarda solo el total
-
-    /* $this->total = $total;
-
-    $this->save(); */
+    ]);
 
     return $total;
   }

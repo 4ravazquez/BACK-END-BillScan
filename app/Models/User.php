@@ -31,7 +31,13 @@ class User extends Authenticatable
         ];
     }
 
-    public function albaranes(){
-    return $this->hasMany(Albaran::class);
+    public function albaranes()
+    {
+        return $this->hasMany(Albaran::class);
+    }
+
+    public function empresa()
+    {
+        return $this->belongsTo(Empresa::class);
     }
 }
