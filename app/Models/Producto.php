@@ -11,9 +11,10 @@ class Producto extends Model
     use HasFactory;
 
     protected $table = 'productos';
-    protected $fillable = ['barcode','name', 'image', 'description', 'price'];
+    protected $fillable = ['barcode', 'name', 'image', 'description', 'price'];
 
-    public function albaranLineas(){
+    public function albaranLineas()
+    {
         return $this->hasMany(AlbaranLinea::class, 'producto_id');
     }
 
