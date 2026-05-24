@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Producto;
-use App\Models\Albaran;
 use App\Models\AlbaranLinea;
 
 class AlbaranLineaController extends Controller
@@ -13,43 +12,6 @@ class AlbaranLineaController extends Controller
     {
         return AlbaranLinea::with('producto:id,name,price,barcode')->get();
     }
-
-    /*  public function store(Request $request)
-     {
-
-         $request->validate([
-             'producto_id' => 'required|integer|exists:productos,id',
-             'quantity' => 'required|integer|min:1',
-             'albaran_id' => 'required|integer|exists:albaranes,id',
-         ]);
-
-         if (
-             AlbaranLinea::where('producto_id', $request->producto_id)
-                 ->where('albaran_id', $request->albaran_id)
-                 ->exists()
-         ) {
-             return response()->json(['message' => 'Esta linea ya existe'], 400);
-         }
-
-         $producto = Producto::findOrFail($request->producto_id);
-
-         $precio = $producto->price;
-         $importe = $precio * $request->quantity;
-
-         $albaranLinea = AlbaranLinea::create([
-             'producto_id' => $producto->id,
-             'quantity' => $request->quantity,
-             'albaran_id' => $request->albaran_id,
-             'importe' => $importe
-         ]);
-
-         // recalcular total
-         $albaranLinea->albaran->computeTotal();
-
-         $albaranLinea->load('producto:id,name,price,barcode');
-
-         return response()->json($albaranLinea, 201);
-     } */
 
     public function store(Request $request)
     {
@@ -152,8 +114,6 @@ class AlbaranLineaController extends Controller
 
         // recalcular total
         $albaran->computeTotal();
-
-        /*    $albaranLinea->delete(); */
 
         return response()->json(['message' => 'Linea eliminada correctamente'], 204);
     }
