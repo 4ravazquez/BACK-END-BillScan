@@ -20,23 +20,10 @@ class AlbaranController extends Controller
     }
     public function index()
     {
-        return Albaran::with('empresa:id,name')->get();
+        return Albaran::with('empresa:id,name')
+            ->latest()
+            ->get();
     }
-
-    /*  public function store(Request $request)
-     {
-
-         $request->validate([
-             'bill_number' => 'required|string',
-             'date' => 'required|date',
-             'empresa_id' => 'required|integer',
-             'user_id' => 'required|integer',
-         ]);
-
-         $albaran = Albaran::create($request->all());
-
-         return response()->json($albaran, 201);
-     } */
 
     public function store(Request $request)
     {
@@ -81,25 +68,6 @@ class AlbaranController extends Controller
             'lineas' => $albaran->lineas
         ], 200);
     }
-
-    /* public function update(Request $request, string $id)
-    {
-        $albaran = Albaran::find($id);
-
-        if (!$albaran) {
-            return response()->json(['message' => 'Albaran no encontrado'], 404);
-        }
-
-        $request->validate([
-            'date' => 'required|date',
-            'empresa_id' => 'required|integer|exists:empresas,id',
-            'user_id' => 'required|integer|exists:users,id',
-        ]);
-
-        $albaran->update($request->all());
-
-        return response()->json($albaran, 201);
-    } */
 
     public function update(Request $request, string $id)
     {

@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 use App\Models\User;
 use App\Models\Producto;
@@ -335,7 +335,7 @@ class ProductCreationTest extends TestCase
         $data = [
             'name' => 'Producto test',
             'barcode' => '1234567890123',
-            'image' => 'url',
+            'image' => UploadedFile::fake()->image('test.jpg'),
             'price' => 10.5,
             'description' => 'Producto de prueba',
         ];
@@ -354,7 +354,6 @@ class ProductCreationTest extends TestCase
 
         $this->assertDatabaseHas('productos', [
             'name' => 'Producto test',
-            'image' => 'url',
             'barcode' => '1234567890123',
             'price' => 10.5,
             'description' => 'Producto de prueba',
@@ -459,7 +458,7 @@ class ProductCreationTest extends TestCase
             'price' => 12.99,
         ]);
 
-        $response->assertStatus(201)
+        $response->assertStatus(200)
             ->assertJsonPath('name', 'Actualizado')
             ->assertJsonPath('price', 12.99);
 

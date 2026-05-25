@@ -45,15 +45,15 @@ class CompanyCreationTest extends TestCase
         $response = $this->withToken($token)->getJson('/api/empresas');
 
         $response->assertStatus(200)
-                 ->assertJsonStructure([
-                    '*' => [
-                        'id',
-                        'name',
-                    ]
-                 ])
-                 ->assertJsonFragment([
-                    'name' => 'Empresa Test',
-                 ]);
+            ->assertJsonStructure([
+                '*' => [
+                    'id',
+                    'name',
+                ]
+            ])
+            ->assertJsonFragment([
+                'name' => 'Empresa Test',
+            ]);
     }
 
     public function test_show_returns_404_if_empresa_not_found(): void
@@ -63,9 +63,9 @@ class CompanyCreationTest extends TestCase
         $response = $this->withToken($token)->getJson('/api/empresas/99999');
 
         $response->assertStatus(404)
-                 ->assertJson([
-                    'message' => 'Empresa no encontrada',
-                 ]);
+            ->assertJson([
+                'message' => 'Empresa no encontrada',
+            ]);
     }
 
     public function test_show_returns_empresa(): void
@@ -79,10 +79,10 @@ class CompanyCreationTest extends TestCase
         $response = $this->withToken($token)->getJson("/api/empresas/{$empresa->id}");
 
         $response->assertStatus(200)
-                 ->assertJson([
-                    'id' => $empresa->id,
-                    'name' => 'Empresa Test',
-                 ]);
+            ->assertJson([
+                'id' => $empresa->id,
+                'name' => 'Empresa Test',
+            ]);
     }
 
     // =========================
@@ -94,9 +94,9 @@ class CompanyCreationTest extends TestCase
         $response = $this->postJson('/api/empresas');
 
         $response->assertStatus(401)
-                 ->assertJson([
-                    'message' => 'Unauthenticated.',
-                 ]);
+            ->assertJson([
+                'message' => 'Unauthenticated.',
+            ]);
     }
 
     public function test_user_can_not_create_empresa_with_empty_body(): void
@@ -106,16 +106,16 @@ class CompanyCreationTest extends TestCase
         $response = $this->withToken($token)->postJson('/api/empresas', []);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'name',
-                 ])
-                 ->assertJson([
-                    'errors' => [
-                        'name' => [
-                            'The name field is required.'
-                        ]
+            ->assertJsonValidationErrors([
+                'name',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'name' => [
+                        'The name field is required.'
                     ]
-                 ]);
+                ]
+            ]);
     }
 
     public function test_name_must_not_exceed_200_characters(): void
@@ -127,12 +127,12 @@ class CompanyCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'name',
-                 ])
-                 ->assertJson([
-                    'message' => 'The name field must not be greater than 200 characters.',
-                 ]); 
+            ->assertJsonValidationErrors([
+                'name',
+            ])
+            ->assertJson([
+                'message' => 'The name field must not be greater than 200 characters.',
+            ]);
     }
 
     public function test_cannot_create_empresa_with_existing_name(): void
@@ -148,10 +148,10 @@ class CompanyCreationTest extends TestCase
         ]);
 
         $response->assertStatus(400)
-                 ->assertJson([
-                    'message' => 'Esta empresa ya existe',
-                 ]);
-    } 
+            ->assertJson([
+                'message' => 'Esta empresa ya existe',
+            ]);
+    }
     public function test_user_can_create_empresa_successfully(): void
     {
         $token = $this->loginAndGetToken();
@@ -163,10 +163,10 @@ class CompanyCreationTest extends TestCase
         $response = $this->withToken($token)->postJson('/api/empresas', $data);
 
         $response->assertStatus(201)
-                 ->assertJsonStructure([
-                    'id',
-                    'name',
-                 ]);
+            ->assertJsonStructure([
+                'id',
+                'name',
+            ]);
 
         $this->assertDatabaseHas('empresas', [
             'name' => 'Empresa Nueva',
@@ -186,9 +186,9 @@ class CompanyCreationTest extends TestCase
         ]);
 
         $response->assertStatus(404)
-                 ->assertJson([
-                    'message' => 'Empresa no encontrada',
-                 ]);
+            ->assertJson([
+                'message' => 'Empresa no encontrada',
+            ]);
     }
 
     public function test_update_fails_validation_when_required_fields_are_missing(): void
@@ -200,16 +200,16 @@ class CompanyCreationTest extends TestCase
         $response = $this->withToken($token)->putJson("/api/empresas/{$empresa->id}", []);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'name',
-                 ])
-                 ->assertJson([
-                    'errors' => [
-                        'name' => [
-                            'The name field is required.'
-                        ]
+            ->assertJsonValidationErrors([
+                'name',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'name' => [
+                        'The name field is required.'
                     ]
-                 ]);
+                ]
+            ]);
     }
 
     public function test_update_fails_when_name_exceeds_200_characters(): void
@@ -223,12 +223,12 @@ class CompanyCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'name', 
-                 ])
-                 ->assertJson([
-                    'message' => 'The name field must not be greater than 200 characters.',
-                 ]);
+            ->assertJsonValidationErrors([
+                'name',
+            ])
+            ->assertJson([
+                'message' => 'The name field must not be greater than 200 characters.',
+            ]);
     }
 
     public function test_update_empresa_successfully(): void
@@ -244,7 +244,7 @@ class CompanyCreationTest extends TestCase
         ]);
 
         $response->assertStatus(201)
-                 ->assertJsonPath('name', 'Empresa Actualizada');
+            ->assertJsonPath('name', 'Empresa Actualizada');
 
         $this->assertDatabaseHas('empresas', [
             'id' => $empresa->id,
@@ -263,9 +263,9 @@ class CompanyCreationTest extends TestCase
         $response = $this->withToken($token)->deleteJson('/api/empresas/99999');
 
         $response->assertStatus(404)
-                 ->assertJson([
-                    'message' => 'Empresa no encontrada',
-                 ]);
+            ->assertJson([
+                'message' => 'Empresa no encontrada',
+            ]);
     }
 
     public function test_delete_empresa_successfully(): void

@@ -10,7 +10,7 @@ class ProductoController extends Controller
 {
     public function index()
     {
-        return Producto::all();
+        return Producto::latest()->get();
     }
 
     public function store(Request $request)

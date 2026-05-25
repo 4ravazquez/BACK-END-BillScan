@@ -16,10 +16,11 @@ class ProductoFactory extends Factory
      * @return array<string, mixed>
      */
 
-    public function definition(): array {
+    public function definition(): array
+    {
         return [
             'name' => $this->faker->word(),
-            'barcode' => $this->faker->numerify('#############'), // 13 dígitos
+            'barcode' => $this->faker->unique()->numerify('#############'), // 13 dígitos
             'price' => $this->faker->randomFloat(2, 1, 100),
             'description' => $this->faker->sentence(),
         ];

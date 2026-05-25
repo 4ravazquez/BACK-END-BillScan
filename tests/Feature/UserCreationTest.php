@@ -39,22 +39,24 @@ class UserCreationTest extends TestCase
         User::factory()->create([
             'name' => 'Usuario Test',
             'email' => 'usuario@test.com',
+            'empresa_id' => auth()->user()->empresa_id,
         ]);
 
         $response = $this->withToken($token)->getJson('/api/users');
 
         $response->assertStatus(200)
-                 ->assertJsonStructure([
-                    '*' => [
-                        'id',
-                        'name',
-                        'email',
-                    ]
-                 ])
-                 ->assertJsonFragment([
-                    'name' => 'Usuario Test',
-                    'email' => 'usuario@test.com',
-                 ]);
+            ->assertJsonStructure([
+                '*' => [
+                    'id',
+                    'name',
+                    'email',
+                    'empresa_id'
+                ]
+            ])
+            ->assertJsonFragment([
+                'name' => 'Usuario Test',
+                'email' => 'usuario@test.com',
+            ]);
     }
 
     public function test_show_returns_404_if_user_not_found(): void
@@ -64,9 +66,9 @@ class UserCreationTest extends TestCase
         $response = $this->withToken($token)->getJson('/api/users/99999');
 
         $response->assertStatus(404)
-                 ->assertJson([
-                    'message' => 'Usuario no encontrado',
-                 ]);
+            ->assertJson([
+                'message' => 'Usuario no encontrado',
+            ]);
     }
 
     public function test_show_returns_user(): void
@@ -76,16 +78,17 @@ class UserCreationTest extends TestCase
         $user = User::factory()->create([
             'name' => 'Usuario Test',
             'email' => 'usuario@test.com',
+            'empresa_id' => auth()->user()->empresa_id,
         ]);
 
         $response = $this->withToken($token)->getJson("/api/users/{$user->id}");
 
         $response->assertStatus(200)
-                 ->assertJson([
-                    'id' => $user->id,
-                    'name' => 'Usuario Test',
-                    'email' => 'usuario@test.com',
-                 ]);
+            ->assertJson([
+                'id' => $user->id,
+                'name' => 'Usuario Test',
+                'email' => 'usuario@test.com',
+            ]);
     }
 
     // =========================
@@ -97,9 +100,9 @@ class UserCreationTest extends TestCase
         $response = $this->postJson('/api/users');
 
         $response->assertStatus(401)
-                 ->assertJson([
-                    'message' => 'Unauthenticated.',
-                 ]);
+            ->assertJson([
+                'message' => 'Unauthenticated.',
+            ]);
     }
 
     public function test_user_can_not_create_user_with_empty_body(): void
@@ -109,13 +112,13 @@ class UserCreationTest extends TestCase
         $response = $this->withToken($token)->postJson('/api/users', []);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'name',
-                    'email',
-                    'password',
-                 ])
-                 ->assertJson([
-                    'errors' => [
+            ->assertJsonValidationErrors([
+                'name',
+                'email',
+                'password',
+            ])
+            ->assertJson([
+                'errors' => [
                     'name' => [
                         'The name field is required.'
                     ],
@@ -125,8 +128,8 @@ class UserCreationTest extends TestCase
                     'password' => [
                         'The password field is required.'
                     ],
-                 ]
-                ]);
+                ]
+            ]);
     }
 
     public function test_user_can_not_create_user_without_name(): void
@@ -140,16 +143,16 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'name',
-                 ])
-                 ->assertJson([
-                 'errors' => [
-                     'name' => [
-                         'The name field is required.'
-                     ]
-                  ]
-                 ]);
+            ->assertJsonValidationErrors([
+                'name',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'name' => [
+                        'The name field is required.'
+                    ]
+                ]
+            ]);
     }
 
     public function test_user_can_not_create_user_without_email(): void
@@ -163,16 +166,16 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'email',
-                 ])
-                 ->assertJson([
-                 'errors' => [
-                     'email' => [
-                         'The email field is required.'
-                     ]
-                  ]
-                 ]);
+            ->assertJsonValidationErrors([
+                'email',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'email' => [
+                        'The email field is required.'
+                    ]
+                ]
+            ]);
     }
 
     public function test_user_can_not_create_user_without_password(): void
@@ -185,16 +188,16 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'password',
-                 ])
-                 ->assertJson([
-                 'errors' => [
-                     'password' => [
-                         'The password field is required.'
-                     ]
-                  ]
-                 ]);
+            ->assertJsonValidationErrors([
+                'password',
+            ])
+            ->assertJson([
+                'errors' => [
+                    'password' => [
+                        'The password field is required.'
+                    ]
+                ]
+            ]);
     }
 
     public function test_email_must_be_valid(): void
@@ -209,16 +212,16 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'email',
-                 ])
-                 ->assertJson([
-                    'errors' => [
+            ->assertJsonValidationErrors([
+                'email',
+            ])
+            ->assertJson([
+                'errors' => [
                     'email' => [
-                        'The email field must be a valid email address.' 
+                        'The email field must be a valid email address.'
                     ],
-                 ]
-                ]);
+                ]
+            ]);
     }
 
     public function test_password_must_have_at_least_8_characters(): void
@@ -233,16 +236,16 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'password',
-                 ])
-                 ->assertJson([
-                    'errors' => [
+            ->assertJsonValidationErrors([
+                'password',
+            ])
+            ->assertJson([
+                'errors' => [
                     'password' => [
-                        'The password field must be at least 8 characters.' 
+                        'The password field must be at least 8 characters.'
                     ],
-                 ]
-                ]);
+                ]
+            ]);
     }
 
     public function test_password_confirmation_must_match(): void
@@ -257,16 +260,16 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'password',
-                 ])
-                 ->assertJson([
-                    'errors' => [
+            ->assertJsonValidationErrors([
+                'password',
+            ])
+            ->assertJson([
+                'errors' => [
                     'password' => [
-                        'The password field confirmation does not match.' 
+                        'The password field confirmation does not match.'
                     ],
-                 ]
-                ]);
+                ]
+            ]);
     }
 
     public function test_cannot_create_user_with_existing_email(): void
@@ -285,9 +288,9 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'email',
-                 ]); 
+            ->assertJsonValidationErrors([
+                'email',
+            ]);
     }
 
 
@@ -305,11 +308,11 @@ class UserCreationTest extends TestCase
         $response = $this->withToken($token)->postJson('/api/users', $data);
 
         $response->assertStatus(201)
-                 ->assertJsonStructure([
-                    'id',
-                    'name',
-                    'email',
-                 ]);
+            ->assertJsonStructure([
+                'id',
+                'name',
+                'email',
+            ]);
 
         $this->assertDatabaseHas('users', [
             'name' => 'Usuario Nuevo',
@@ -333,9 +336,9 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(404)
-                 ->assertJson([
-                    'message' => 'Usuario no encontrado',
-                 ]);
+            ->assertJson([
+                'message' => 'Usuario no encontrado',
+            ]);
     }
 
     public function test_update_fails_validation_when_required_fields_are_missing(): void
@@ -347,13 +350,13 @@ class UserCreationTest extends TestCase
         $response = $this->withToken($token)->putJson("/api/users/{$user->id}", []);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'name',
-                    'email',
-                    'password',
-                 ])
-                 ->assertJson([
-                    'errors' => [
+            ->assertJsonValidationErrors([
+                'name',
+                'email',
+                'password',
+            ])
+            ->assertJson([
+                'errors' => [
                     'name' => [
                         'The name field is required.'
                     ],
@@ -363,8 +366,8 @@ class UserCreationTest extends TestCase
                     'password' => [
                         'The password field is required.'
                     ],
-                 ]
-                ]); 
+                ]
+            ]);
     }
 
     public function test_update_fails_when_email_is_invalid(): void
@@ -381,16 +384,16 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'email',
-                 ])
-                  ->assertJson([
-                    'errors' => [
+            ->assertJsonValidationErrors([
+                'email',
+            ])
+            ->assertJson([
+                'errors' => [
                     'email' => [
-                        'The email field must be a valid email address.' 
+                        'The email field must be a valid email address.'
                     ],
-                 ]
-                ]);
+                ]
+            ]);
     }
 
     public function test_update_fails_when_password_confirmation_does_not_match(): void
@@ -407,16 +410,16 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-                 ->assertJsonValidationErrors([
-                    'password',
-                 ])
-                 ->assertJson([
-                    'errors' => [
+            ->assertJsonValidationErrors([
+                'password',
+            ])
+            ->assertJson([
+                'errors' => [
                     'password' => [
                         'The password field confirmation does not match.'
                     ],
-                 ]
-                ]); 
+                ]
+            ]);
     }
 
     public function test_update_user_successfully(): void
@@ -436,8 +439,8 @@ class UserCreationTest extends TestCase
         ]);
 
         $response->assertStatus(201)
-                 ->assertJsonPath('name', 'Actualizado')
-                 ->assertJsonPath('email', 'actualizado@test.com');
+            ->assertJsonPath('name', 'Actualizado')
+            ->assertJsonPath('email', 'actualizado@test.com');
 
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
@@ -457,9 +460,9 @@ class UserCreationTest extends TestCase
         $response = $this->withToken($token)->deleteJson('/api/users/99999');
 
         $response->assertStatus(404)
-                 ->assertJson([
-                    'message' => 'Usuario no encontrado',
-                 ]);
+            ->assertJson([
+                'message' => 'Usuario no encontrado',
+            ]);
     }
 
     public function test_delete_user_successfully(): void
@@ -470,7 +473,7 @@ class UserCreationTest extends TestCase
 
         $response = $this->withToken($token)->deleteJson("/api/users/{$user->id}");
 
-        $response->assertStatus(204); 
+        $response->assertStatus(204);
 
         $this->assertDatabaseMissing('users', [
             'id' => $user->id,
