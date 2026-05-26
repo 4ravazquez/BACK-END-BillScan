@@ -21,14 +21,14 @@ class AlbaranLineaFactory extends Factory
 
     public function definition(): array
     {
+        $producto = Producto::factory()->create();
         $quantity = fake()->numberBetween(1, 10);
-        $price = fake()->randomFloat(2, 1, 100);
 
         return [
-            'producto_id' => Producto::factory(),
+            'producto_id' => $producto->id,
             'albaran_id' => Albaran::factory(),
             'quantity' => $quantity,
-            'importe' => $quantity * $price,
+            'importe' => $quantity * $producto->price,
         ];
     }
 }
