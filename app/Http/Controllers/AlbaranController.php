@@ -21,6 +21,7 @@ class AlbaranController extends Controller
     public function index()
     {
         return Albaran::with('empresa:id,name')
+            ->where('empresa_id', auth()->user()->empresa_id) // Nuevo
             ->latest()
             ->get();
     }
@@ -43,7 +44,9 @@ class AlbaranController extends Controller
 
     public function show(string $id)
     {
-        $albaran = Albaran::with('empresa:id,name')->find($id);
+        $albaran = Albaran::with('empresa:id,name')
+            ->where('empresa_id', auth()->user()->empresa_id) //nuevo
+            ->find($id);
 
         if (!$albaran) {
             return response()->json(['message' => 'Albaran no encontrado'], 404);
@@ -55,6 +58,7 @@ class AlbaranController extends Controller
     public function lineasAlbaran(string $id)
     {
         $albaran = Albaran::with('lineas.producto:id,name,price,barcode')
+            ->where('empresa_id', auth()->user()->empresa_id) //nuevo
             ->find($id);
 
         if (!$albaran) {
@@ -71,7 +75,8 @@ class AlbaranController extends Controller
 
     public function update(Request $request, string $id)
     {
-        $albaran = Albaran::find($id);
+        /* $albaran = Albaran::find($id); */
+        $albaran = Albaran::where('empresa_id', auth()->user()->empresa_id)->find($id); // nuevo
 
         if (!$albaran) {
             return response()->json(['message' => 'Albaran no encontrado'], 404);
@@ -90,7 +95,8 @@ class AlbaranController extends Controller
 
     public function destroy(string $id)
     {
-        $albaran = Albaran::find($id);
+        /* $albaran = Albaran::find($id); */
+        $albaran = Albaran::where('empresa_id', auth()->user()->empresa_id)->find($id); //Nuevo
 
         if (!$albaran) {
             return response()->json(['message' => 'Albaran no encontrado'], 404);
