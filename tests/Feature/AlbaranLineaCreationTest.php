@@ -18,29 +18,6 @@ class AlbaranLineaCreationTest extends TestCase
 
     protected Albaran $albaran;
 
-    /* protected function setUp(): void
-    {
-        parent::setUp();
-
-        // Crear usuario y autenticación
-        $user = User::factory()->create([
-            'password' => bcrypt('password'),
-        ]);
-
-        $loginResponse = $this->postJson('/api/login', [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
-
-        $this->token = $loginResponse->json('token');
-
-        // Crear producto necesario para relaciones
-        $this->producto = Producto::factory()->create();
-
-        // Crear albarán
-        $this->albaran = Albaran::factory()->create();
-    } */
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -146,7 +123,7 @@ class AlbaranLineaCreationTest extends TestCase
                 'message' => 'Unauthenticated.',
             ]);
 
-    } // Falla
+    }
 
     public function test_validation_fails_if_empty(): void
     {

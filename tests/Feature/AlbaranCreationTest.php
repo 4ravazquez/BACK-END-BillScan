@@ -19,29 +19,6 @@ class AlbaranCreationTest extends TestCase
     protected Empresa $empresa;
     protected Producto $producto;
 
-    /*  protected function setUp(): void
-     {
-         parent::setUp();
-
-         // Usuario autenticado
-         $this->user = User::factory()->create([
-             'password' => bcrypt('password'),
-         ]);
-
-         $loginResponse = $this->postJson('/api/login', [
-             'email' => $this->user->email,
-             'password' => 'password',
-         ]);
-
-         $this->token = $loginResponse->json('token');
-
-         // Empresa
-         $this->empresa = Empresa::factory()->create();
-
-         // Producto (por si luego se usan líneas)
-         $this->producto = Producto::factory()->create();
-     } */
-
     protected function setUp(): void
     {
         parent::setUp();
