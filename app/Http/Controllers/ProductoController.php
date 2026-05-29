@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Producto;
-/* use Illuminate\Support\Facades\Log; */
 
 class ProductoController extends Controller
 {
@@ -92,7 +91,6 @@ class ProductoController extends Controller
 
         $imageUrl = $producto->image;
 
-        // 📸 Si llega nueva imagen
         if ($request->hasFile('image')) {
 
             $path = $request->file('image')->store('products', 'public');
