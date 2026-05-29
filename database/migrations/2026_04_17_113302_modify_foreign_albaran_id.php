@@ -24,7 +24,7 @@ return new class extends Migration
     {
         Schema::table('albaran_lineas', function (Blueprint $table) {
             $table->dropForeign(['albaran_id']);
-            $table->foreign('albaran_id')->references('id')->on('albarans')->cascadeOnDelete();
+            $table->foreign('albaran_id')->references('id')->on('albaranes')->cascadeOnDelete();
         });
     }
 };

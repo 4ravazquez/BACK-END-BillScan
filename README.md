@@ -6,6 +6,21 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
+---------
+
+# Explicación del proyecto
+
+Se trata del Back-end de una aplicación para la automatización de lectura de albaranes. Esta parte de la aplicación se ha realizado con Laravel y PHP.
+
+La aplicación cuenta con dos apartados, el primero de productos, en el que se puede crear una BBDD con todos los productos de la empresa, consultarlos, editarlos o eliminarlos, cuenta con una tabla general de todos los productos existentes y páginas detalle de cada producto en las que se podrán realizar todas las operaciones CRUD.
+
+El apartado de albaranes cuenta también con un apartado general en el que se recogen todos los albaranes y una página detalle en la que se puede consultar o editar cada albaran. Además cuenta con una página de creación de albaranes.
+
+En ambos casos, para crear un producto o un albaran, se abrirá la cámara para escanear el producto y se añadirá directamente el código de barras, o en el caso de los albaranes, se cargará automáticamente una línea con la información del producto o dará la opción a crearlo en caso de que no exista.
+
+En esta parte del proyecto se ha creado la BBDD con las tablas necesarias para la aplicación: Usuarios, Empresas, Albaranes, Productos y AlbaranLineas. Se ha configurado un token de autenticación con Laravel Sanctum y se han programado todas las rutas protegidas a excepción de la home. En los modelos se han establecido las relaciones entre las tablas y en los controladores se han creado todas las funciones para las operaciones CRUD. Además se han generado una serie de test para cada controlador.
+
+---
 
 ## About Laravel
 

@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('albaranes', function (Blueprint $table) {
             $table->id();
+            $table->string('bill_number');
             $table->date('date');
             $table->foreignId('empresa_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();

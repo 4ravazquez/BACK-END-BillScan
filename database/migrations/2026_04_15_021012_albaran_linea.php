@@ -15,8 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('producto_id')->constrained()->cascadeOnDelete();
             $table->foreignId('albaran_id')->constrained()->cascadeOnDelete();
-            $table->integer('unidades')->default(0);
-            $table->decimal('importe', 10, 2)->default(0);
+            $table->integer('quantity')->default(0);
             $table->timestamps();
         });
     }

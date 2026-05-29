@@ -3,53 +3,117 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Albaran_linea;
-use Illuminate\Support\Facades\Log;
+use App\Models\Producto;
+use App\Models\AlbaranLinea;
 
 class AlbaranLineaController extends Controller
 {
-    public function index(){
-        return Albaran_linea::all();
+    public function index()
+    {
+        return AlbaranLinea::with('producto:id,name,price,barcode')->get();
     }
 
-    public function store(Request $request){
-        
-    $request->validate([
-       'producto_id' => 'required|integer',
-       'unidades'   => 'required|integer|min:1',
-       'importe'    => 'required|numeric|min:0',
-       'albaran_id' => 'required|numeric|min:1'
-    ]);
+    public function store(Request $request)
+    {
+        $request->validate([
+            'producto_id' => 'required|integer|exists:productos,id',
+            'quantity' => 'required|integer|min:1',
+            'albaran_id' => 'required|integer|exists:albaranes,id',
+        ]);
 
-        if (Albaran_linea::where('producto_id', '=', $request->input('producto_id'))->first()){
-            return response()->json(['message' => 'Esta linea ya existe'], 400);
+        $producto = Producto::findOrFail($request->producto_id);
+
+        $linea = AlbaranLinea::where('producto_id', $request->producto_id)
+            ->where('albaran_id', $request->albaran_id)
+            ->first();
+
+        if ($linea) {
+
+            $linea->quantity += $request->quantity;
+
+            $linea->importe = $linea->quantity * $producto->price;
+
+            $linea->save();
+
+        } else {
+
+            $linea = AlbaranLinea::create([
+                'producto_id' => $producto->id,
+                'quantity' => $request->quantity,
+                'albaran_id' => $request->albaran_id,
+                'importe' => $producto->price * $request->quantity,
+            ]);
         }
 
-        Log::info($request->all());
+        $linea->albaran->computeTotal();
 
-        $albaran_linea = Albaran_linea::create($request->all());
-
-        return response()->json($albaran_linea, 201);
+        return response()->json(
+            $linea->load('producto:id,name,price,barcode'),
+            201
+        );
     }
 
-    public function show(string $id) {
-        $albaran_linea = Albaran_linea::find($id);
+    public function show(string $id)
+    {
+        $albaranLinea = AlbaranLinea::with('producto:id,name,price,barcode')
+            ->find($id);
 
-        if (!$albaran_linea) {
+        if (!$albaranLinea) {
             return response()->json(['message' => 'Linea no encontrada'], 404);
         }
 
-        return response()->json($albaran_linea, 200);
+        return response()->json($albaranLinea, 200);
     }
 
-    public function destroy(string $id){
-        $albaran_linea = Albaran_linea::find($id);
+    public function update(Request $request, string $id)
+    {
+        $albaranLinea = AlbaranLinea::find($id);
 
-        if(!$albaran_linea) {
+        if (!$albaranLinea) {
+            return response()->json([
+                'message' => 'Linea no encontrada'
+            ], 404);
+        }
+
+        $request->validate([
+            'quantity' => 'required|integer|min:1',
+            'producto_id' => 'required|exists:productos,id',
+        ]);
+
+        $producto = Producto::findOrFail($request->producto_id);
+
+        // Calcular importe directamente desde el producto
+        $importe = $producto->price * $request->quantity;
+
+        // Actualizar línea
+        $albaranLinea->update([
+            'producto_id' => $producto->id,
+            'quantity' => $request->quantity,
+            'importe' => $importe,
+        ]);
+
+        // recalcular total
+        $albaranLinea->albaran->computeTotal();
+
+        $albaranLinea->load('producto:id,name,price,barcode');
+
+        return response()->json($albaranLinea, 200);
+    }
+
+    public function destroy(string $id)
+    {
+        $albaranLinea = AlbaranLinea::find($id);
+
+        if (!$albaranLinea) {
             return response()->json(['message' => 'Linea no encontrada'], 404);
         }
 
-        $albaran_linea->delete();
+        // guardamos referencia antes de borrar
+        $albaran = $albaranLinea->albaran;
+        $albaranLinea->delete();
+
+        // recalcular total
+        $albaran->computeTotal();
 
         return response()->json(['message' => 'Linea eliminada correctamente'], 204);
     }
