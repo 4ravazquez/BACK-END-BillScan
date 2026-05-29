@@ -7,8 +7,6 @@ use App\Http\Controllers\AlbaranLineaController;
 use App\Http\Controllers\AlbaranController;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 
 // Rutas protegidas
 Route::middleware('auth:sanctum')->group(function () {

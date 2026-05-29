@@ -25,12 +25,11 @@ class UserController extends Controller
             return response()->json(['message' => 'Esta usuario ya existe'], 400);
         }
 
-        /* $user = User::create($request->all()); */
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => $request->password,
-            'empresa_id' => auth()->user()->empresa_id, // 🔥 CLAVE
+            'empresa_id' => auth()->user()->empresa_id,
         ]);
 
         return response()->json($user, 201);

@@ -31,17 +31,13 @@ class ProductoController extends Controller
 
         $imageUrl = null;
 
-        // 📸 Guardar imagen si existe
         if ($request->hasFile('image')) {
 
-            // Guarda en storage/app/public/products
             $path = $request->file('image')->store('products', 'public');
 
-            // Genera URL pública
             $imageUrl = asset('storage/' . $path);
         }
 
-        // Crear producto
         $producto = Producto::create([
             'barcode' => $request->barcode,
             'name' => $request->name,
